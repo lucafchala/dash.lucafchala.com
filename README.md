@@ -14,7 +14,7 @@ Três Pages Functions dão a ele um backend mínimo:
 
 | Rota | Arquivo | O que faz |
 |---|---|---|
-| todas | `functions/_middleware.js` | Login com senha + Cloudflare Turnstile, sessão em cookie `HttpOnly` assinado (24 h), limite de tentativas, `/logout`, 401 em JSON para `/api/*` quando a sessão expira |
+| todas | `functions/_middleware.js` | Login com senha + Cloudflare Turnstile, sessão em cookie `HttpOnly` assinado (24 h), limite de tentativas por IP (em IPv6, por /64: trocar o fim do endereço não dá tentativas novas), `/logout`, 401 em JSON para `/api/*` quando a sessão expira |
 | `/api/github` | `functions/api/github.js` | Proxy da Contents API do GitHub com o token `GH_PAT` guardado no servidor — o token nunca chega ao navegador. Só aceita `GET`/`PUT`/`DELETE` em `repos/<repo permitido>/contents/…`, e recusa `%`, `\`, `..` e qualquer repo fora da lista |
 | `/api/healthz` | `functions/api/healthz.js` | Sonda pública para o status: diz só se os segredos estão configurados (booleans) |
 
