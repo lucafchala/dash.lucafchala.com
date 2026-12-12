@@ -120,8 +120,26 @@ async function rlReset(env, ip) {
   _rl.delete(ip);
 }
 
+/* A chave do limite de login. Um cliente IPv6 recebe um /64 inteiro do
+   provedor: contar por endereço completo dava 2^64 baldes a qualquer um e o
+   limite de 5 tentativas virava enfeite (só o Turnstile segurava). Mesma
+   regra do fotos (ipParaLimite, fotos#191). IPv4 e IPv4 mapeado seguem por
+   endereço. */
+export function ipParaLimite(ip) {
+  const s = String(ip || '').trim().toLowerCase();
+  if (!s.includes(':')) return s;
+  const v4 = s.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (v4) return v4[1];
+  const [cabeca, cauda] = s.split('::');
+  const a = cabeca ? cabeca.split(':') : [];
+  const b = cauda ? cauda.split(':') : [];
+  const grupos = cauda === undefined ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b];
+  return grupos.slice(0, 4).map(g => (parseInt(g, 16) || 0).toString(16)).join(':') + '::/64';
+}
+
 async function handleLogin(request, env) {
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const rlKey = ipParaLimite(ip);
   const origin = new URL(request.url).origin;
 
   let password = '', tsToken = '', next = '/';
@@ -134,16 +152,16 @@ async function handleLogin(request, env) {
     return loginPage(request, { error: 'Requisição inválida.' });
   }
 
-  if (!await rlCheck(env, ip)) return loginPage(request, { next, error: 'Muitas tentativas. Aguarde alguns minutos.', status: 429 });
+  if (!await rlCheck(env, rlKey)) return loginPage(request, { next, error: 'Muitas tentativas. Aguarde alguns minutos.', status: 429 });
 
   const tsOk = await verifyTurnstile(tsToken, env.TURNSTILE_SECRET_KEY, ip);
   if (!tsOk) return loginPage(request, { next, error: 'Verificação de segurança falhou. Recarregue e tente novamente.', status: 400 });
 
   if (!env.DASH_PASSWORD || !await sameSecret(password, env.DASH_PASSWORD)) {
-    await rlRecord(env, ip);
+    await rlRecord(env, rlKey);
     return loginPage(request, { next, error: 'Senha incorreta.', status: 401 });
   }
-  await rlReset(env, ip);
+  await rlReset(env, rlKey);
 
   const token = await makeToken(env.DASH_PASSWORD);
   return new Response(null, {

@@ -175,3 +175,27 @@ describe('middleware', () => {
     assert.equal(res.status, 302);
   });
 });
+
+describe('limite de login por /64', () => {
+  test('ipParaLimite: IPv6 vira o /64, IPv4 (e mapeado) segue por endereço', () => {
+    const k = middleware.ipParaLimite;
+    assert.equal(k('2001:db8:1:2:aaaa::1'), '2001:db8:1:2::/64');
+    assert.equal(k('2001:DB8:1:2:ffff:ffff:ffff:ffff'), '2001:db8:1:2::/64');
+    assert.equal(k('2001:db8::1'), '2001:db8:0:0::/64');
+    assert.equal(k('::ffff:203.0.113.7'), '203.0.113.7');
+    assert.equal(k('203.0.113.7'), '203.0.113.7');
+    assert.equal(k(''), '');
+  });
+
+  test('trocar o fim do endereço dentro do mesmo /64 não ganha tentativas novas', async () => {
+    const env = { DASH_PASSWORD: 'pw', TURNSTILE_SECRET_KEY: 's' };
+    const tenta = (i) => {
+      const headers = new Headers({ 'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': `2001:db8:77:1::${(i + 1).toString(16)}` });
+      const body = new URLSearchParams({ password: 'errada', 'cf-turnstile-response': 't', next: '/' }).toString();
+      return middleware.onRequest({ request: new Request('https://dash.lucafchala.com/login', { method: 'POST', headers, body }), env, next: async () => new Response('app') });
+    };
+    const st = [];
+    for (let i = 0; i < 7; i++) st.push((await tenta(i)).status);
+    assert.deepEqual(st, [401, 401, 401, 401, 401, 429, 429]);
+  });
+});
