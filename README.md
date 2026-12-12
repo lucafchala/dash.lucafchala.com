@@ -122,6 +122,7 @@ Regras dos geradores:
 - **Determinísticos:** mesmos dados, mesmos bytes. Nada de datas ou valores aleatórios, senão todo salvamento regravaria tudo.
 - **Sem `<script>` inline nem `onclick=` no HTML gerado.** Os sites de destino só aceitam scripts de `'self'`, por isso o comportamento fica em `404.js`, `url.js` e, no paste, `paste.js`.
 - **O índice do url traz a lista embutida no HTML:** aparece sem JavaScript e para buscadores.
+- **A grade "PÁGINAS" do índice do url** lista as páginas públicas do ecossistema (`URL_HUBS` no `index.html`, com o texto em `hub_<chave>` nas duas línguas de `URL_T`). Para pôr uma página nova: acrescente a chave nos dois lugares, regenere o hash da CSP (ver "Segurança") e aperte *sincronizar*. Só páginas públicas: o `rg` (atrás do Access) e o `treino` (pessoal) ficam de fora.
 - **A página de um paste é uma casca fina:** título, descrição, Open Graph e conteúdo embutidos. A renderização (links, copiar, baixar, PT/EN) fica em `/paste.js` e `/paste.css` no repositório do paste.
 
 ---
