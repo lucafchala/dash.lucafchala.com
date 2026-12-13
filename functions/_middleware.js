@@ -35,6 +35,15 @@ export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
 
   if (url.pathname === '/api/healthz') return next();
+
+  /* CSRF: SameSite=Strict still sends the cookie from sibling *.lucafchala.com
+     pages (same site). Every state-changing request must come from this
+     origin, and API writes must be JSON (a cross-origin form can't send it
+     without a preflight). */
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
+    if (!sameOrigin(request, url)) return forbidden();
+    if (url.pathname.startsWith('/api/') && !/^application\/json\b/i.test(request.headers.get('Content-Type') || '')) return forbidden();
+  }
   if (PUBLIC_PATHS.has(url.pathname) || PUBLIC_PREFIXES.some(p => url.pathname.startsWith(p))) return next();
 
   if (url.pathname === '/login') {
@@ -55,6 +64,20 @@ export async function onRequest({ request, env, next }) {
   }
 
   return redirect(`/login?next=${encodeURIComponent(url.pathname + url.search)}`);
+}
+
+function sameOrigin(request, url) {
+  const site = request.headers.get('Sec-Fetch-Site');
+  if (site) return site === 'same-origin';
+  const origin = request.headers.get('Origin');
+  return origin === url.origin;
+}
+
+function forbidden() {
+  return new Response(JSON.stringify({ message: 'origem não permitida' }), {
+    status: 403,
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
+  });
 }
 
 async function isAuthed(request, env) {

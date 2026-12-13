@@ -73,10 +73,11 @@ describe('/api/github path validation', () => {
   });
 });
 
-function mw(path, { method = 'GET', cookie = '', body, env = { DASH_PASSWORD: 'pw', TURNSTILE_SECRET_KEY: 's' } } = {}) {
+function mw(path, { method = 'GET', cookie = '', body, origin = 'https://dash.lucafchala.com', type, env = { DASH_PASSWORD: 'pw', TURNSTILE_SECRET_KEY: 's' } } = {}) {
   const headers = new Headers();
   if (cookie) headers.set('Cookie', cookie);
-  if (body) headers.set('Content-Type', 'application/x-www-form-urlencoded');
+  if (body) headers.set('Content-Type', type || 'application/x-www-form-urlencoded');
+  if (origin && method !== 'GET') headers.set('Origin', origin);
   const request = new Request('https://dash.lucafchala.com' + path, { method, headers, body });
   return middleware.onRequest({ request, env, next: async () => new Response('app') });
 }
@@ -190,12 +191,76 @@ describe('limite de login por /64', () => {
   test('trocar o fim do endereço dentro do mesmo /64 não ganha tentativas novas', async () => {
     const env = { DASH_PASSWORD: 'pw', TURNSTILE_SECRET_KEY: 's' };
     const tenta = (i) => {
-      const headers = new Headers({ 'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': `2001:db8:77:1::${(i + 1).toString(16)}` });
+      const headers = new Headers({ 'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': `2001:db8:77:1::${(i + 1).toString(16)}`, Origin: 'https://dash.lucafchala.com' });
       const body = new URLSearchParams({ password: 'errada', 'cf-turnstile-response': 't', next: '/' }).toString();
       return middleware.onRequest({ request: new Request('https://dash.lucafchala.com/login', { method: 'POST', headers, body }), env, next: async () => new Response('app') });
     };
     const st = [];
     for (let i = 0; i < 7; i++) st.push((await tenta(i)).status);
     assert.deepEqual(st, [401, 401, 401, 401, 401, 429, 429]);
+  });
+});
+
+describe('write allowlist and CSRF (review 2026-12-12)', () => {
+  const sha = 'a'.repeat(40);
+  for (const path of [
+    'lucafchala/dash.lucafchala.com/contents/functions/_middleware.js',
+    'lucafchala/dash.lucafchala.com/contents/_headers',
+    'lucafchala/dash.lucafchala.com/contents/index.html',
+    'lucafchala/lucafchala.com/contents/index.html',
+    'lucafchala/lucafchala.com/contents/.github/workflows/x.yml',
+    'lucafchala/paste.lucafchala.com/contents/fonts/index.html',
+    'lucafchala/paste.lucafchala.com/contents/a/b/index.html',
+    'lucafchala/paste.lucafchala.com/contents/paste.js',
+  ]) {
+    test(`refuses a write to ${path}`, async () => {
+      const res = await proxy({ path, method: 'PUT', body: { message: 'm', content: 'eA==' } });
+      assert.equal(res.status, 403);
+      assert.equal(calls.length, 0);
+    });
+  }
+  for (const path of [
+    'lucafchala/lucafchala.com/contents/_redirects',
+    'lucafchala/url.lucafchala.com/contents/index.html',
+    'lucafchala/dash.lucafchala.com/contents/data.json',
+    'lucafchala/paste.lucafchala.com/contents/pastes.json',
+    'lucafchala/paste.lucafchala.com/contents/sitemap.xml',
+    'lucafchala/paste.lucafchala.com/contents/camera-gear/index.html',
+    'lucafchala/paste.lucafchala.com/contents/vela_f5-2024/index.html',
+    'lucafchala/paste.lucafchala.com/contents/pgp/index.html',
+  ]) {
+    test(`allows a write to ${path}`, async () => {
+      const res = await proxy({ path, method: 'PUT', body: { message: 'm', content: 'eA==', sha } });
+      assert.equal(res.status, 200);
+    });
+  }
+  test('reads stay open across allowed repos', async () => {
+    assert.equal((await proxy({ path: 'lucafchala/dash.lucafchala.com/contents/functions/_middleware.js' })).status, 200);
+  });
+  test('extra body keys (branch, committer) are refused', async () => {
+    const res = await proxy({ path: 'lucafchala/dash.lucafchala.com/contents/data.json', method: 'PUT', body: { message: 'm', content: 'eA==', branch: 'evil' } });
+    assert.equal(res.status, 400);
+    assert.equal(calls.length, 0);
+  });
+  test('DELETE needs a sha and no content', async () => {
+    const path = 'lucafchala/paste.lucafchala.com/contents/old/index.html';
+    assert.equal((await proxy({ path, method: 'DELETE', body: { message: 'm' } })).status, 400);
+    assert.equal((await proxy({ path, method: 'DELETE', body: { message: 'm', sha } })).status, 200);
+  });
+  test('a POST from a sibling subdomain is refused before auth', async () => {
+    const res = await mw('/api/github', { method: 'POST', body: '{}', type: 'application/json', origin: 'https://paste.lucafchala.com' });
+    assert.equal(res.status, 403);
+  });
+  test('a POST with no Origin and no Sec-Fetch-Site is refused', async () => {
+    const res = await mw('/api/github', { method: 'POST', body: '{}', type: 'application/json', origin: '' });
+    assert.equal(res.status, 403);
+  });
+  test('an API POST that is not JSON is refused', async () => {
+    const res = await mw('/api/github', { method: 'POST', body: '{}', type: 'text/plain' });
+    assert.equal(res.status, 403);
+  });
+  test('a same-origin JSON POST reaches auth (401 without a session)', async () => {
+    const res = await mw('/api/github', { method: 'POST', body: '{}', type: 'application/json' });
+    assert.equal(res.status, 401);
   });
 });
