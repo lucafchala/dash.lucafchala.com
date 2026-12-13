@@ -1607,12 +1607,23 @@ ${meta}<pre class="paste-pre" id="paste-body">${esc(p.content || '')}</pre>
         (isNew ? el('pm-slug') : el('pm-content')).focus();
     }
 
+    /* Mesma regra do linkify() do paste.js (lucafchala/paste.lucafchala.com):
+       trabalha no texto CRU e escapa por pedaço, então URL entre aspas ou <…>
+       não vira link quebrado, e e-mail vira mailto:. Mude os dois juntos. */
+    const LINK_RE = /(https?:\/\/[^\s<>"'`]+)|([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
     function linkify(text) {
-        return esc(text).replace(/https?:\/\/[^\s<>"']+/g, m => {
-            const trail = (m.match(/[.,;:!?)\]]+$/) || [''])[0];
-            const url = trail ? m.slice(0, -trail.length) : m;
-            return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>${trail}`;
-        });
+        let out = '', last = 0, m;
+        LINK_RE.lastIndex = 0;
+        while ((m = LINK_RE.exec(text))) {
+            let token = m[0], trail = '';
+            if (m[1]) { const t = token.match(/[.,;:!?)\]}]+$/); if (t) { trail = t[0]; token = token.slice(0, -trail.length); } }
+            out += esc(text.slice(last, m.index));
+            if (m[1]) out += `<a href="${esc(token)}" target="_blank" rel="noopener noreferrer">${esc(token)}</a>`;
+            else out += `<a href="mailto:${esc(token)}">${esc(token)}</a>`;
+            out += esc(trail);
+            last = m.index + m[0].length;
+        }
+        return out + esc(text.slice(last));
     }
     /* Same rule as renderLinks() in the paste repo's paste.js (type "links"):
        blank-line blocks; last line a URL → link row; "title + - items" → list;
