@@ -22,6 +22,8 @@ Weekly link check: `.github/workflows/links.yml` + `scripts/check-links.py`.
 - 401/403/429/999 are listed as "unverifiable", never broken.
 - It opens, updates and closes one `links-quebrados` issue.
 
+Paste fields for search: optional `title` (page title becomes "<title> · Luca F. Chala"; without it, the slug as before) and `noindex: true` (adds a robots noindex tag and leaves the page out of `sitemap.xml`). Both are in the paste editor.
+
 Paste types:
 - `text`;
 - `pgp`;
