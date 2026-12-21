@@ -255,7 +255,7 @@ dash.lucafchala.com/
 O sistema visual canônico está no [README do hub](https://github.com/lucafchala/lucafchala.com#design-system). Resumo do que o painel usa:
 
 - **Fontes:** Inter (a mesma do fotos.lucafchala.com) para a interface + JetBrains Mono para código e texto de paste.
-- **Tokens:** `--bg #0d0c0a / #f4efe6`, `--ctrl-bg`, `--border`, `--border-strong`, `--text`, `--muted #948a7c / #6b6152` (contraste AA), `--accent #c08030 / #8a5712`, `--accent-dim` (só bordas), `--up` / `--down` / `--degraded` para os pontos de status.
+- **Tokens:** `--bg #0a0a0a / #f0ece8`, `--ctrl-bg`, `--border`, `--border-strong`, `--text`, `--muted #9a948c / #5f5852` (contraste AA), `--accent #c0a060 / #8a6428`, `--accent-dim` (só bordas), `--up` / `--down` / `--degraded` para os pontos de status.
 - **Layout:** `max-width: 720px`, `padding: 48px 32px 72px` (celular `28px 18px 52px`), cantos de 6–8 px, sem sombras (exceto nos avisos) e sem textura de fundo.
 - **Animação:** `rise` escalonada, desligada com `prefers-reduced-motion`.
 - **Componentes:**
