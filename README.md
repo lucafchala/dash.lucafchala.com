@@ -10,13 +10,14 @@
 
 O painel é uma **single-page app** num único `index.html` (HTML, CSS e JS inline), sem framework e sem build. O GitHub é o banco de dados: o painel lê e grava arquivos nos repositórios pela Contents API, e cada commit vira um deploy no Cloudflare Pages.
 
-Três Pages Functions dão a ele um backend mínimo:
+Quatro Pages Functions dão a ele um backend mínimo:
 
 | Rota | Arquivo | O que faz |
 |---|---|---|
 | todas | `functions/_middleware.js` | Login com senha + Cloudflare Turnstile, sessão em cookie `HttpOnly` assinado (24 h), limite de tentativas por IP (em IPv6, por /64: trocar o fim do endereço não dá tentativas novas), `/logout`, 401 em JSON para `/api/*` quando a sessão expira |
 | `/api/github` | `functions/api/github.js` | Proxy da Contents API do GitHub com o token `GH_PAT` guardado no servidor — o token nunca chega ao navegador. Só aceita `GET`/`PUT`/`DELETE` em `repos/<repo permitido>/contents/…`, e recusa `%`, `\`, `..` e qualquer repo fora da lista |
 | `/api/healthz` | `functions/api/healthz.js` | Sonda pública para o status: diz só se os segredos estão configurados (booleans) |
+| `/api/clicks` | `functions/api/clicks.js` | Cliques por link curto, atrás do login (ver "Cliques nos links curtos") |
 
 ---
 
@@ -184,7 +185,7 @@ Se faltar `DASH_PASSWORD` ou `TURNSTILE_SECRET_KEY`, o login **falha fechado** �
 Não há build. Para testar localmente, sirva a pasta com qualquer servidor estático (as Functions não rodam assim; o painel entra em modo somente leitura) ou use `wrangler pages dev .`.
 
 ```bash
-node --test tests/*.test.mjs   # middleware + proxy
+node --test tests/*.test.mjs   # login, proxy, cliques e links dos pastes
 ```
 
 O CI (`.github/workflows/checks.yml`) verifica:
@@ -236,8 +237,9 @@ dash.lucafchala.com/
 │   ├── _middleware.js      # login, sessão, logout, 401 para /api/*
 │   └── api/
 │       ├── github.js       # proxy da Contents API (GH_PAT no servidor)
+│       ├── clicks.js       # cliques por link curto (GraphQL da Cloudflare)
 │       └── healthz.js      # sonda de configuração
-├── tests/functions.test.mjs
+├── tests/                  # functions (login, proxy), clicks, linkify
 ├── scripts/check-links.py  # verificação semanal dos destinos (usada por .github/workflows/links.yml)
 ├── sw.js                   # service worker (rede primeiro para a página)
 ├── manifest.json, icon.svg, robots.txt, _headers
@@ -254,7 +256,7 @@ O sistema visual canônico está no [README do hub](https://github.com/lucafchal
 
 - **Fontes:** Inter (a mesma do fotos.lucafchala.com) para a interface + JetBrains Mono para código e texto de paste.
 - **Tokens:** `--bg #0d0c0a / #f4efe6`, `--ctrl-bg`, `--border`, `--border-strong`, `--text`, `--muted #948a7c / #6b6152` (contraste AA), `--accent #c08030 / #8a5712`, `--accent-dim` (só bordas), `--up` / `--down` / `--degraded` para os pontos de status.
-- **Layout:** `max-width: 720px`, `padding: 48px 32px 72px` (celular `28px 18px 52px`), cantos de 2–4 px, sem sombras (exceto nos avisos), textura de grão via `body::after`.
+- **Layout:** `max-width: 720px`, `padding: 48px 32px 72px` (celular `28px 18px 52px`), cantos de 6–8 px, sem sombras (exceto nos avisos) e sem textura de fundo.
 - **Animação:** `rise` escalonada, desligada com `prefers-reduced-motion`.
 - **Componentes:**
   - `.controls` / `.ctrl-btn` (com `aria-pressed`);
@@ -275,7 +277,7 @@ O sistema visual canônico está no [README do hub](https://github.com/lucafchal
 
 ## Aviso de lançamento de álbum (fotos) nas páginas geradas
 
-Os geradores das páginas do **paste** e do **url** (as páginas de cada paste, o índice do url e o `404.html` dele) incluem `<script async data-cfasync="false" src="https://fotos.lucafchala.com/destaque.js">` antes do `</body>`. O script só desenha algo quando o fotos lança um álbum com **"Destaque máximo no site"** marcado: a faixa azul "TURMA 2026 · COLÉGIO SANTA CRUZ **Entre Nós** · o álbum está no ar · Ver o álbum →". Até lá, nada aparece.
+Os geradores das páginas do **paste** e do **url** (as páginas de cada paste, o índice do url e o `404.html` dele) incluem `<script async data-cfasync="false" src="https://fotos.lucafchala.com/destaque.js">` antes do `</body>`. O script só desenha algo quando o fotos lança um álbum com **"Destaque máximo no site"** marcado: a faixa azul "TURMA 2026 · COLÉGIO SANTA CRUZ **Entre Nós** · o álbum está no ar · Ver o álbum →". Em 21/12/2026 o destaque está ligado, com o Entre Nós; quando for desligado no painel do fotos, nada aparece.
 
 - **A CSP de cada página gerada** fica no `_headers` do próprio site (paste e url), que libera `https://fotos.lucafchala.com` em `script-src` e `connect-src`. O `_headers` **deste** repositório só mudou porque o hash do script embutido do painel mudou junto.
 - **O painel em si (esta página) não carrega o aviso, de propósito.** Ele guarda o token do GitHub, e nenhum script de outra origem roda aqui. Quem usa o painel é só o dono.
