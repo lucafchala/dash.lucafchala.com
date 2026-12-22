@@ -1336,12 +1336,12 @@ header{margin-bottom:44px;animation:rise .9s cubic-bezier(.16,1,.3,1) both}
 .micro{color:var(--muted);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
 .rule{display:flex;align-items:center;gap:16px;margin:36px 0 14px;color:var(--muted);font-size:10px;letter-spacing:.1em}
 .rule::before,.rule::after{content:'';flex:1;height:1px;background:var(--border)}
-.hubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,46%),1fr));gap:8px;animation:rise .9s cubic-bezier(.16,1,.3,1) .05s both}
+.hubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,46%),1fr));gap:8px;animation:rise .9s cubic-bezier(.16,1,.3,1) .12s both}
 .hub{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--ctrl-bg);text-decoration:none;transition:border-color .15s,background .15s}
 .hub:hover{border-color:var(--accent-dim);background:var(--bg)}
 .hub-name{font-family:var(--serif);font-size:17px;font-weight:600;color:var(--text);line-height:1.2}
 .hub-sub{font-size:11px;color:var(--muted)}
-.list{animation:rise .9s cubic-bezier(.16,1,.3,1) .12s both}
+.list{animation:rise .9s cubic-bezier(.16,1,.3,1) .05s both}
 .tools{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 #q{flex:1;min-width:0;background:var(--ctrl-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--mono);font-size:13px;padding:8px 12px}
 #q:focus{border-color:var(--accent-dim)}
@@ -1374,12 +1374,6 @@ ${GEN_CONTROLS}
   <h1 class="name">url.<em>lucafchala</em>.com</h1>
   <p class="micro" data-i18n="tagline">links curtos e permanentes</p>
 </header>
-<nav aria-labelledby="pages-label">
-  <div class="rule" id="pages-label" data-i18n="pages">PÁGINAS</div>
-  <div class="hubs">
-${hubs}
-  </div>
-</nav>
 <main id="main" class="list">
 <div class="rule" data-i18n="links">LINKS</div>
   <div class="tools">
@@ -1390,6 +1384,12 @@ ${hubs}
 ${groups}
   <p class="empty" id="empty" data-i18n="none" hidden>Nenhum link encontrado.</p>
 </main>
+<nav aria-labelledby="pages-label">
+  <div class="rule" id="pages-label" data-i18n="pages">PÁGINAS</div>
+  <div class="hubs">
+${hubs}
+  </div>
+</nav>
 <footer><p data-i18n="foot">${esc(URL_T.pt.foot)}</p></footer>
 <script async data-cfasync="false" src="https://fotos.lucafchala.com/destaque.js"><\/script>
 </body>
