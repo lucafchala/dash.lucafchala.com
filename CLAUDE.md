@@ -12,13 +12,13 @@ A few Pages Functions provide the backend:
 
 | File | Role |
 |---|---|
-| `functions/_middleware.js` | Auth gate for every path except `PUBLIC_PATHS`/`PUBLIC_PREFIXES` and `/api/healthz`. Login = `DASH_PASSWORD` (constant-time compare) + Turnstile + rate limit (KV if `DASH_KV`, else in-memory), keyed by `ipParaLimite()`: an IPv6 client counts as its whole /64 (one customer's allocation), so rotating the low bits doesn't buy new attempts. Session cookie `dash_session` = `exp.HMAC(exp)` keyed by the password, 24 h, HttpOnly/Secure/SameSite=Strict. `/logout` clears it. Unauthenticated `/api/*` gets **401 JSON** (not a 302). The login page sets its own security headers (`_headers` doesn't apply to Function responses) and has no inline script. `next=` is validated to be same-origin |
+| `functions/_middleware.js` | Auth gate for every path except `PUBLIC_PATHS`/`PUBLIC_PREFIXES` and `/api/healthz`. Login = `DASH_PASSWORD` (constant-time compare) + Turnstile + rate limit (KV if `DASH_KV`, else in-memory), keyed by `ipParaLimite()`: an IPv6 client counts as its whole /64 (one customer's allocation), so rotating the low bits doesn't buy new attempts. A KV call that throws (daily quota, more than one write a second on a key) falls back to the in-memory counter: it must never turn a login into a 500 nor stop the counting. Session cookie `dash_session` = `exp.HMAC(exp)` keyed by the password, 24 h, HttpOnly/Secure/SameSite=Strict. `/logout` clears it. Unauthenticated `/api/*` gets **401 JSON** (not a 302). The login page sets its own security headers (`_headers` doesn't apply to Function responses) and has no inline script. `next=` is validated to be same-origin |
 | `functions/api/github.js` | GitHub Contents API proxy using the `GH_PAT` secret. `GET` returns `{configured, repos}`. `POST {path, method, body}` accepts only `GET/PUT/DELETE` on `<owner>/<repo>/contents/<segments>` for allowlisted repos (default 4, override with `GH_REPOS`). It rejects `%`, `\`, `?`, `#`, whitespace, and `.`/`..` segments — fetch() would decode `%2e%2e` into a path traversal |
 | `functions/api/healthz.js` | Public config probe (booleans only) used by status; `clicks` says whether the analytics secrets are set |
 | `functions/api/clicks.js` | Clicks per short link, behind login. It queries the zone's GraphQL `httpRequestsAdaptiveGroups` (3xx per `clientRequestPath` on host `lucafchala.com`), asking `settings` first for the plan's window (up to 30 d). Never requests IPs, stores nothing, 5-min memo. Secrets `CF_ANALYTICS_TOKEN` (Zone › Analytics › Read) + `CF_ZONE_ID`; without them → `{configured:false}` |
 
 Weekly link check: `.github/workflows/links.yml` + `scripts/check-links.py`.
-- Broken = 404/410/5xx, network error, or a Drive link landing on the Google login.
+- Broken = 404/410/5xx, network error, a reply that isn't HTTP, or a Drive link landing on the Google login.
 - 401/403/429/999 are listed as "unverifiable", never broken.
 - It opens, updates and closes one `links-quebrados` issue.
 
@@ -29,7 +29,7 @@ Paste types:
 - `pgp`;
 - `links` — rendered by `renderLinks()` in the paste repo's `paste.js`; the editor preview `previewLinks()` here must follow the same rule.
 
-Tests: `node --test tests/*.test.mjs` (proxy traversal cases, middleware 401/redirect/login/open-redirect/logout/fail-closed).
+Tests: `node --test tests/*.test.mjs` (proxy traversal cases, middleware 401/redirect/login/open-redirect/logout/fail-closed/KV down, `painel.test.mjs` for edits that must not be lost or duplicated, `check-links.test.mjs`, which runs the Python script).
 
 ---
 
@@ -89,6 +89,8 @@ CLAUDE.md             # this file
   - `getFile` returns `null` only on 404; other errors propagate;
   - scripts are written before the HTML that loads them.
 - **Page guard:** paste writes carry `guard: isManagedPastePage`. Pages without the `dash:paste-shell` marker (or the legacy template's `fetch('/pastes.json')`) are **never overwritten or deleted**. The one hand-built page left, `cloudspot_deprecation`, stays untouched (`nirvana-…` and `vela_f5-2024` became generated `type: "links"` shells in paste#11).
+- **Reload keeps edits:** `reloadAll()` (retry banner, settings) refetches only a list with nothing unsaved; a dirty one is just redrawn and its old SHA still guards the save.
+- **Undo** goes through `restoreRemoved()`, which skips a slug that is back in the list.
 - **Report:** `report()` shows per-file results. Failures get a retry that re-runs only the failed writes.
 - **Sync / regenerate:** "sincronizar" / "regenerar páginas" re-run the derived writes from saved data. Use them after changing a generator.
 
@@ -151,6 +153,7 @@ isAuth()                           // serverGh || !!pat
 - **Dialogs:** native `<dialog>` — `openModal()`, the generic `openDialog({title, body, actions})`, `confirmDialog()`. The paste editor never closes on a backdrop click.
 - **Feedback:** `toast(msg, {error, action, onAction})` in an `aria-live` region; no `alert()` / `confirm()`.
 - **Validation:** `checkSlug()` (regex, `RESERVED_PURL` / `RESERVED_PASTE`, duplicates) and `checkDest()`, with errors shown inline via `showFieldError()`.
+- **Redrawing the PURL list** (`renderRedirects()`) happens under an open edit row; `readDraft()` / `restoreDraft()` carry its text and caret. A new field in that row goes in `EDIT_FIELDS`.
 - **Dirty state:** JSON comparison against the saved snapshot. `diffBySlug()` feeds the counters and the conflict dialog.
 
 ---

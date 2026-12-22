@@ -7,7 +7,7 @@ SSRF surface: it only ever requests the destinations already in data.json.
 
 Broken (counts, fails the run):
   - HTTP 404/410 or 5xx after redirects (retried once);
-  - DNS failure, TLS error, timeout;
+  - DNS failure, TLS error, timeout, a reply that isn't HTTP;
   - a Google Drive/Docs link that lands on accounts.google.com (sharing was
     turned off, which is how Drive links die silently).
 Unverifiable (listed, never counts): 401/403/429, other 4xx and non-standard
@@ -16,7 +16,7 @@ domain-restricted Drive files answer 401, so they say nothing about the link.
 
 Usage: check-links.py [data.json] [report.md]; exit 1 if anything is broken.
 """
-import json, socket, ssl, sys, time, urllib.error, urllib.parse, urllib.request
+import http.client, json, socket, ssl, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 UA = 'Mozilla/5.0 (compatible; lucafchala-dash-linkcheck/1.0; +https://github.com/lucafchala/dash.lucafchala.com)'
@@ -48,7 +48,9 @@ def fetch(url):
             return r.status, r.geturl(), None
     except urllib.error.HTTPError as e:
         return e.code, e.geturl() or url, None
-    except (urllib.error.URLError, socket.timeout, ssl.SSLError, ConnectionError, TimeoutError) as e:
+    # HTTPException: a server that answers garbage (no status line, bad chunk). It
+    # isn't an OSError, so one such site used to end the run with no report.
+    except (urllib.error.URLError, http.client.HTTPException, socket.timeout, ssl.SSLError, ConnectionError, TimeoutError) as e:
         reason = getattr(e, 'reason', e)
         return None, url, type(reason).__name__ + ': ' + str(reason)[:120]
 

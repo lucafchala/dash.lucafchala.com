@@ -201,6 +201,47 @@ describe('limite de login por /64', () => {
   });
 });
 
+describe('limite de login com o KV fora (cota do dia, >1 escrita/s na mesma chave)', () => {
+  const kvFora = () => { throw new Error('KV: 429 Too Many Requests'); };
+  const entra = (kv, ip, password) => middleware.onRequest({
+    request: new Request('https://dash.lucafchala.com/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': ip, Origin: 'https://dash.lucafchala.com' },
+      body: new URLSearchParams({ password, 'cf-turnstile-response': 't', next: '/' }).toString(),
+    }),
+    env: { DASH_PASSWORD: 'pw', TURNSTILE_SECRET_KEY: 's', DASH_KV: kv },
+    next: async () => new Response('app'),
+  });
+  const realError = console.error;
+  beforeEach(() => { console.error = () => {}; });
+  afterEach(() => { console.error = realError; });
+
+  test('a senha certa entra mesmo se o KV recusar o delete', async () => {
+    const res = await entra({ get: async () => null, put: kvFora, delete: kvFora }, '198.51.100.1', 'pw');
+    assert.equal(res.status, 302);
+    assert.match(res.headers.get('Set-Cookie'), /^dash_session=/);
+  });
+
+  for (const [nome, get] of [['só a escrita falha', async () => null], ['tudo falha', kvFora]]) {
+    test(`as erradas continuam contando (${nome})`, async () => {
+      const kv = { get, put: kvFora, delete: kvFora }, ip = `198.51.100.${nome.length}`;
+      const st = [];
+      for (let i = 0; i < 6; i++) st.push((await entra(kv, ip, 'errada')).status);
+      assert.deepEqual(st, [401, 401, 401, 401, 401, 429]);
+      assert.equal((await entra(kv, ip, 'pw')).status, 429);
+    });
+  }
+
+  test('com o KV de pé, é ele que conta', async () => {
+    const m = new Map();
+    const kv = { get: async k => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); }, delete: async k => { m.delete(k); } };
+    for (let i = 0; i < 4; i++) await entra(kv, '198.51.100.90', 'errada');
+    assert.equal(m.get('rl:198.51.100.90'), '4');
+    assert.equal((await entra(kv, '198.51.100.90', 'pw')).status, 302);
+    assert.equal(m.size, 0);
+  });
+});
+
 describe('write allowlist and CSRF (review 2026-12-12)', () => {
   const sha = 'a'.repeat(40);
   for (const path of [

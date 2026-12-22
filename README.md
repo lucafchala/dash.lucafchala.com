@@ -73,6 +73,7 @@ Um PURL é `lucafchala.com/<slug> → destino`. Os mesmos links funcionam em `ur
 - **Diálogos nativos (`<dialog>`):** Esc fecha e o foco volta ao botão que abriu. Clicar fora do editor de paste **não** fecha (antes, arrastar a seleção para fora apagava o texto).
 - **Avisos** numa região `aria-live` em vez de `alert()`.
 - **Aviso antes de sair** da página com alterações não salvas.
+- **O que você está editando não some:** a linha aberta mantém o texto e o cursor quando a lista é redesenhada (cliques chegando, fim de um salvamento, ↑/↓, PT/EN). *Tentar de novo* e salvar as configurações releem do GitHub só a lista sem alterações pendentes. *Desfazer* uma remoção nunca cria um slug repetido.
 - **Funciona no celular** (360 px sem rolagem lateral), com foco visível e respeito a `prefers-reduced-motion`.
 - **PWA instalável.** O service worker usa rede primeiro para a página (sempre roda a versão mais nova do painel) e nunca guarda respostas de redirecionamento — o bug do `net::ERR_FAILED` depois de a sessão expirar.
 
@@ -137,7 +138,7 @@ Regras dos geradores:
 | `DASH_PASSWORD` | sim | Senha do login; também assina o cookie de sessão |
 | `TURNSTILE_SECRET_KEY` | sim | Chave secreta do Cloudflare Turnstile (a chave do site está em `_middleware.js`) |
 | `GH_PAT` | recomendado | Token *fine-grained* do GitHub com **Contents: read + write** só em `lucafchala.com`, `dash.lucafchala.com`, `paste.lucafchala.com` e `url.lucafchala.com` |
-| `DASH_KV` | opcional | Binding de KV para o limite de tentativas de login valer entre instâncias (sem ele, o limite é em memória e zera a cada cold start) |
+| `DASH_KV` | opcional | Binding de KV para o limite de tentativas de login valer entre instâncias (sem ele, o limite é em memória e zera a cada cold start). Se o KV falhar — cota do dia ou mais de uma escrita por segundo na mesma chave —, a contagem segue em memória e o login continua funcionando |
 | `GH_REPOS` | opcional | Lista (separada por vírgulas) que substitui os 4 repositórios permitidos no proxy |
 | `CF_ANALYTICS_TOKEN` | opcional | Token da Cloudflare com **Zone › Analytics › Read** só na zona `lucafchala.com`, para a contagem de cliques (`/api/clicks`) |
 | `CF_ZONE_ID` | opcional | Zone ID de `lucafchala.com` (Overview da zona, coluna da direita). Sem os dois, o painel diz "Cliques: não configurado" |
@@ -185,7 +186,7 @@ Se faltar `DASH_PASSWORD` ou `TURNSTILE_SECRET_KEY`, o login **falha fechado** �
 Não há build. Para testar localmente, sirva a pasta com qualquer servidor estático (as Functions não rodam assim; o painel entra em modo somente leitura) ou use `wrangler pages dev .`.
 
 ```bash
-node --test tests/*.test.mjs   # login, proxy, cliques e links dos pastes
+node --test tests/*.test.mjs   # login, proxy, cliques, links dos pastes, edição no painel e check-links (pede python3)
 ```
 
 O CI (`.github/workflows/checks.yml`) verifica:
@@ -222,7 +223,7 @@ Depois de mudar o painel, abra-o, confira e use **sincronizar** (PURLs) e **rege
 
 - **Conta como quebrado:**
   - HTTP 404/410/5xx;
-  - DNS, TLS ou tempo esgotado;
+  - DNS, TLS, tempo esgotado ou uma resposta que não é HTTP;
   - um link do Google Drive/Docs que cai no login do Google (compartilhamento desligado — é assim que link do Drive morre calado).
 - **Não conta:** 401/403/429 e códigos como o 999 do LinkedIn. Redes sociais respondem isso a qualquer robô, e arquivos do Drive restritos a um domínio respondem 401. Eles aparecem numa lista à parte.
 - **A issue "Links quebrados" (label `links-quebrados`)** é aberta, atualizada e fechada sozinha. A verificação roda no runner do GitHub, nunca no painel, então não há superfície de SSRF.
@@ -239,7 +240,7 @@ dash.lucafchala.com/
 │       ├── github.js       # proxy da Contents API (GH_PAT no servidor)
 │       ├── clicks.js       # cliques por link curto (GraphQL da Cloudflare)
 │       └── healthz.js      # sonda de configuração
-├── tests/                  # functions (login, proxy), clicks, linkify
+├── tests/                  # functions (login, proxy), clicks, linkify, painel (edição), check-links
 ├── scripts/check-links.py  # verificação semanal dos destinos (usada por .github/workflows/links.yml)
 ├── sw.js                   # service worker (rede primeiro para a página)
 ├── manifest.json, icon.svg, robots.txt, _headers

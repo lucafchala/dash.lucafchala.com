@@ -116,31 +116,48 @@ function safeNext(next, origin) {
   } catch { return '/'; }
 }
 
-async function rlCheck(env, ip) {
-  if (env.DASH_KV) {
-    const n = parseInt(await env.DASH_KV.get(RL_PREFIX + ip) || '0', 10);
-    return n < RL_MAX;
-  }
+function memCheck(ip) {
   const now = Date.now();
   const entry = _rl.get(ip) || { count: 0, windowStart: now };
   if (now - entry.windowStart > RL_WINDOW) { _rl.set(ip, { count: 0, windowStart: now }); return true; }
   return entry.count < RL_MAX;
 }
-async function rlRecord(env, ip) {
-  if (env.DASH_KV) {
-    const key = RL_PREFIX + ip;
-    const n = parseInt(await env.DASH_KV.get(key) || '0', 10);
-    await env.DASH_KV.put(key, String(n + 1), { expirationTtl: Math.ceil(RL_WINDOW / 1000) });
-    return;
-  }
+function memRecord(ip) {
   const now = Date.now();
   const entry = _rl.get(ip) || { count: 0, windowStart: now };
   if (now - entry.windowStart > RL_WINDOW) { _rl.set(ip, { count: 1, windowStart: now }); }
   else { _rl.set(ip, { ...entry, count: entry.count + 1 }); }
 }
+
+/* KV throws when the account's daily quota runs out or a key is written more
+   than once a second. That must neither turn the login into a 500 (the right
+   password included, because of the delete on reset) nor stop the counting:
+   the attempt goes to the in-memory counter instead, which is always checked. */
+async function rlCheck(env, ip) {
+  if (env.DASH_KV) {
+    try {
+      const n = parseInt(await env.DASH_KV.get(RL_PREFIX + ip) || '0', 10);
+      if (n >= RL_MAX) return false;
+    } catch (e) { console.error('login: KV read failed', e); }
+  }
+  return memCheck(ip);
+}
+async function rlRecord(env, ip) {
+  if (env.DASH_KV) {
+    try {
+      const key = RL_PREFIX + ip;
+      const n = parseInt(await env.DASH_KV.get(key) || '0', 10);
+      await env.DASH_KV.put(key, String(n + 1), { expirationTtl: Math.ceil(RL_WINDOW / 1000) });
+      return;
+    } catch (e) { console.error('login: KV write failed', e); }
+  }
+  memRecord(ip);
+}
 async function rlReset(env, ip) {
-  if (env.DASH_KV) { await env.DASH_KV.delete(RL_PREFIX + ip); return; }
   _rl.delete(ip);
+  if (env.DASH_KV) {
+    try { await env.DASH_KV.delete(RL_PREFIX + ip); } catch (e) { console.error('login: KV delete failed', e); }
+  }
 }
 
 /* A chave do limite de login. Um cliente IPv6 recebe um /64 inteiro do
