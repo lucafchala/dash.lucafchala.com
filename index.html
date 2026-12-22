@@ -1327,16 +1327,16 @@ ${GEN_FONTS}
 ${GEN_BASE}
 body{min-height:100vh;max-width:720px;margin:0 auto;padding:48px 32px 72px}
 header{margin-bottom:44px;animation:rise .9s cubic-bezier(.16,1,.3,1) both}
-.name{font-family:var(--serif);font-size:clamp(40px,10vw,72px);font-weight:600;line-height:1.05;letter-spacing:-.035em;margin-bottom:18px;overflow-wrap:anywhere}
+.name{font-family:var(--serif);font-size:clamp(30px,10vw,72px);font-weight:600;line-height:1.05;letter-spacing:-.035em;margin-bottom:18px;overflow-wrap:anywhere}
 .name em{color:var(--accent);font-style:normal}
 .micro{color:var(--muted);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
 .rule{display:flex;align-items:center;gap:16px;margin:36px 0 14px;color:var(--muted);font-size:10px;letter-spacing:.1em}
 .rule::before,.rule::after{content:'';flex:1;height:1px;background:var(--border)}
-.hubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;animation:rise .9s cubic-bezier(.16,1,.3,1) .05s both}
+.hubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,46%),1fr));gap:8px;animation:rise .9s cubic-bezier(.16,1,.3,1) .05s both}
 .hub{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--ctrl-bg);text-decoration:none;transition:border-color .15s,background .15s}
 .hub:hover{border-color:var(--accent-dim);background:var(--bg)}
 .hub-name{font-family:var(--serif);font-size:17px;font-weight:600;color:var(--text);line-height:1.2}
-.hub-sub{font-size:10px;color:var(--muted)}
+.hub-sub{font-size:11px;color:var(--muted)}
 .list{animation:rise .9s cubic-bezier(.16,1,.3,1) .12s both}
 .tools{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 #q{flex:1;min-width:0;background:var(--ctrl-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--mono);font-size:13px;padding:8px 12px}
@@ -1347,19 +1347,20 @@ summary{list-style:none;font-size:10px;letter-spacing:.12em;text-transform:upper
 summary::-webkit-details-marker{display:none}
 summary::after{content:'';flex:1;height:1px;background:var(--border)}
 summary:hover{color:var(--text)}
-.group-toggle{font-size:8px;transition:transform .2s}
+.group-toggle{font-size:10px;transition:transform .2s}
 details:not([open]) .group-toggle{transform:rotate(-90deg)}
-.group-count{font-size:9px}
+.group-count{font-size:10px}
 .rows{list-style:none}
 .item{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--border)}
 .item:last-child{border-bottom:none}
-.item-slug{font-size:12px;color:var(--accent);text-decoration:none;overflow-wrap:anywhere}
+.item-slug{font-size:13px;padding:4px 0;color:var(--accent);text-decoration:none;overflow-wrap:anywhere}
 .item-slug:hover{text-decoration:underline}
 .item-dest{font-size:11px;color:var(--muted);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item-actions{display:flex;gap:5px}
 .empty{padding:20px 0;color:var(--muted);font-size:12px;text-align:center}
 footer{margin-top:48px;font-size:10px;color:var(--muted);line-height:1.6}
 @media(max-width:540px){body{padding:28px 18px 52px}.item{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"slug actions" "dest dest"}.item-slug{grid-area:slug}.item-dest{grid-area:dest;white-space:normal;overflow-wrap:anywhere}.item-actions{grid-area:actions}}
+@media(max-width:360px){.hub{padding:12px 10px}.hub-name{font-size:15px}}
 </style>
 </head>
 <body>
