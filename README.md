@@ -25,6 +25,8 @@ Quatro Pages Functions dão a ele um backend mínimo:
 
 ### Serviços, repositórios e links
 
+A página segue a ordem de uso: serviços, redirecionamentos, pastes e, no fim, os atalhos de repositórios e links úteis.
+
 - **Serviços:** cards para cada subdomínio, com um ponto de status **ao vivo** lido de `status.lucafchala.com/api/resumo` — o retrato que a página de status já guardou, sem disparar varredura (verde / amarelo / vermelho, com texto alternativo para leitores de tela). Retrato atrasado ou indisponível → ponto neutro ("status desconhecido"), nunca verde.
 - **Repositórios:** atalhos para cada repositório do ecossistema no GitHub.
 - **Links úteis:** Cloudflare, GitHub, Status, tokens do GitHub.
@@ -71,7 +73,7 @@ Um PURL é `lucafchala.com/<slug> → destino`. Os mesmos links funcionam em `ur
 - Busca única que filtra PURLs (slug, destino, grupo) e pastes (slug, descrição, conteúdo).
 - **Atalhos:** `/` busca · `n` novo link · `⌘S`/`Ctrl+S` salva · `Esc` cancela a edição ou limpa a busca.
 - **Diálogos nativos (`<dialog>`):** Esc fecha e o foco volta ao botão que abriu. Clicar fora do editor de paste **não** fecha (antes, arrastar a seleção para fora apagava o texto).
-- **Avisos** numa região `aria-live` em vez de `alert()`.
+- **Avisos** numa região `aria-live` em vez de `alert()`. Com alterações por salvar, eles aparecem acima da barra de salvar, sem tapar os botões.
 - **Aviso antes de sair** da página com alterações não salvas.
 - **O que você está editando não some:** a linha aberta mantém o texto e o cursor quando a lista é redesenhada (cliques chegando, fim de um salvamento, ↑/↓, PT/EN). *Tentar de novo* e salvar as configurações releem do GitHub só a lista sem alterações pendentes. *Desfazer* uma remoção nunca cria um slug repetido.
 - **Funciona no celular** (360 px sem rolagem lateral), com foco visível e respeito a `prefers-reduced-motion`.

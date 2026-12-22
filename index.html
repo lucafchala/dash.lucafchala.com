@@ -60,14 +60,13 @@
         .name em { font-style: normal; color: var(--accent); }
         .micro { color: var(--muted); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; }
         .shortcuts { color: var(--muted); font-size: 10px; margin-top: 6px; }
-        .shortcuts kbd { font-family: var(--mono); border: 1px solid var(--border-strong); border-radius: 6px; padding: 0 4px; font-size: 9px; }
+        .shortcuts kbd { font-family: var(--mono); border: 1px solid var(--border-strong); border-radius: 6px; padding: 0 4px; font-size: 10px; }
+        @media (hover: none) and (pointer: coarse) { .shortcuts { display: none; } }
 
         /* ── Banner ── */
         .banner { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; border: 1px solid var(--danger-dim); background: var(--ctrl-bg); border-left: 3px solid var(--danger); border-radius: 8px; padding: 10px 14px; margin-bottom: 28px; font-size: 12px; }
 
-        /* ── Rule / sections ── */
-        .rule { display: flex; align-items: center; gap: 16px; margin: 36px 0; color: var(--muted); font-size: 10px; letter-spacing: 0.1em; }
-        .rule::before, .rule::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+        /* ── Sections ── */
         .section-label { font-size: 10px; font-weight: 400; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
         .section-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
         .section-row .section-label { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
@@ -99,7 +98,7 @@
         .repo-tile { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--ctrl-bg); }
         .repo-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
         .repo-name { font-size: 11px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .repo-note { font-size: 9px; color: var(--muted); letter-spacing: 0.05em; }
+        .repo-note { font-size: 10px; color: var(--muted); letter-spacing: 0.05em; }
         .repo-gh { color: var(--muted); font-size: 10px; text-decoration: none; flex-shrink: 0; transition: color 0.15s; white-space: nowrap; padding: 4px; }
         .repo-gh:hover { color: var(--accent); }
 
@@ -112,6 +111,7 @@
         /* ── Redirects + Pastes ── */
         .redirects-section { animation: rise 0.9s cubic-bezier(0.16,1,0.3,1) 0.36s both; }
         .pastes-section { animation: rise 0.9s cubic-bezier(0.16,1,0.3,1) 0.44s both; margin-top: 52px; }
+        .repos-section { margin-top: 52px; }
         #search { background: var(--ctrl-bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: var(--mono); font-size: 12px; padding: 5px 10px; width: 150px; transition: border-color 0.15s, width 0.2s; }
         #search:focus { border-color: var(--accent-dim); width: 190px; }
         #search::placeholder { color: var(--muted); }
@@ -131,17 +131,17 @@
         .group-header { width: 100%; background: none; border: none; font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); padding: 16px 0 8px; display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; text-align: left; }
         .group-header::after { content: ''; flex: 1; height: 1px; background: var(--border); }
         .group-header:hover { color: var(--text); }
-        .group-toggle { font-size: 8px; flex-shrink: 0; transition: transform 0.2s; }
+        .group-toggle { font-size: 10px; flex-shrink: 0; transition: transform 0.2s; }
         .group-header[aria-expanded="false"] .group-toggle { transform: rotate(-90deg); }
-        .group-count { font-size: 9px; }
+        .group-count { font-size: 10px; }
         .rows { list-style: none; }
 
         .item { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 9px 0; border-bottom: 1px solid var(--border); }
         .item:last-child { border-bottom: none; }
-        .item-slug { font-size: 12px; color: var(--accent); overflow-wrap: anywhere; }
+        .item-slug { font-size: 13px; color: var(--accent); overflow-wrap: anywhere; }
         .item-dest { font-size: 11px; color: var(--muted); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .item-actions { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
-        .badge { font-size: 9px; color: var(--muted); border: 1px solid var(--border-strong); border-radius: 6px; padding: 0 4px; margin-left: 6px; vertical-align: 1px; }
+        .badge { font-size: 10px; color: var(--muted); border: 1px solid var(--border-strong); border-radius: 6px; padding: 0 4px; margin-left: 6px; vertical-align: 1px; }
         .item.editing { grid-template-columns: 1fr; }
         .edit-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
@@ -191,6 +191,8 @@
 
         /* ── Toasts ── */
         .toasts { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 10001; width: min(480px, calc(100vw - 32px)); pointer-events: none; }
+        /* Com alterações por salvar, o aviso sobe: em cima da barra ele tapava o "salvar". */
+        body:has(.save-bar:not([hidden])) .toasts { bottom: 96px; }
         .toast { pointer-events: auto; background: var(--ctrl-bg); border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); border-radius: 8px; padding: 10px 14px; font-size: 12px; display: flex; gap: 12px; align-items: center; justify-content: space-between; box-shadow: 0 16px 40px -20px rgba(0,0,0,0.6); animation: rise 0.25s ease both; }
         .toast.err { border-left-color: var(--danger); }
 
@@ -199,12 +201,18 @@
 
         @media (max-width: 560px) {
             body { padding: 28px 18px 52px; }
+            /* Duas colunas: em uma só, os links e pastes começavam depois de três telas. */
+            .hubs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+            .hub { padding: 12px; }
+            .hub:not(.hub-primary) .hub-url { display: none; }
+            .hub-name { font-size: 16px; }
             .repos { grid-template-columns: 1fr; }
             .item { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "slug actions" "dest dest"; }
             .item-slug { grid-area: slug; } .item-dest { grid-area: dest; white-space: normal; overflow-wrap: anywhere; } .item-actions { grid-area: actions; }
             .modal-grid { grid-template-columns: 1fr; }
             #search, #search:focus { width: 100%; }
             .tools { width: 100%; }
+            .save-bar .act-btn, .add-form .act-btn { min-height: 40px; padding: 5px 14px; }
         }
         @media (max-width: 420px) {
             .item { grid-template-columns: minmax(0, 1fr); grid-template-areas: "slug" "dest" "actions"; }
@@ -216,7 +224,7 @@
 <body>
     <a class="skip" href="#main" data-i18n="skip">Pular para o conteúdo</a>
 
-    <div class="controls">
+    <nav class="controls" aria-label="dash.lucafchala.com">
         <div class="controls-inner" role="group" data-i18n-attr="aria-label:prefs" aria-label="Preferências">
             <button class="ctrl-btn" type="button" data-action="lang" data-lang="pt" aria-pressed="true">PT</button>
             <span class="ctrl-sep" aria-hidden="true">|</span>
@@ -224,11 +232,11 @@
             <span class="ctrl-sep" aria-hidden="true">·</span>
             <button class="ctrl-btn" type="button" id="btn-theme" data-action="theme" data-i18n-attr="aria-label:theme" aria-label="Alternar tema">◐</button>
             <span class="ctrl-sep" aria-hidden="true">·</span>
-            <button class="ctrl-btn" type="button" id="btn-gh" data-action="settings" data-i18n-attr="aria-label:settings_title" aria-label="Configurações do GitHub">GH</button>
+            <button class="ctrl-btn" type="button" id="btn-gh" data-action="settings" data-i18n-attr="aria-label:gh_btn;title:settings_title" aria-label="GH: configurações do GitHub" title="Configurações do GitHub">GH</button>
             <span class="ctrl-sep" aria-hidden="true">·</span>
             <a class="ctrl-btn" href="/logout" data-i18n="logout">sair</a>
         </div>
-    </div>
+    </nav>
 
     <header>
         <h1 class="name" id="h1-title">Painel <em>de</em><br>Controle</h1>
@@ -239,26 +247,9 @@
     <main id="main">
         <div id="banner" class="banner" role="alert" hidden></div>
 
-        <div class="rule" data-i18n="rule">SERVIÇOS</div>
-
         <section aria-labelledby="lbl-services">
             <h2 class="section-label" id="lbl-services" data-i18n="lbl_services">Serviços</h2>
             <div class="hubs" id="hubs-grid"></div>
-        </section>
-
-        <section aria-labelledby="lbl-repos">
-            <h2 class="section-label" id="lbl-repos" data-i18n="lbl_repos">Repositórios</h2>
-            <div class="repos" id="repos-grid"></div>
-        </section>
-
-        <section aria-labelledby="lbl-links">
-            <h2 class="section-label" id="lbl-links" data-i18n="lbl_links">Links Úteis</h2>
-            <div class="useful-links">
-                <a href="https://dash.cloudflare.com" class="useful-link" target="_blank" rel="noopener noreferrer">Cloudflare <span class="arr" aria-hidden="true">↗</span></a>
-                <a href="https://github.com/lucafchala" class="useful-link" target="_blank" rel="noopener noreferrer">GitHub <span class="arr" aria-hidden="true">↗</span></a>
-                <a href="https://status.lucafchala.com" class="useful-link" target="_blank" rel="noopener noreferrer">Status <span class="arr" aria-hidden="true">↗</span></a>
-                <a href="https://github.com/settings/personal-access-tokens" class="useful-link" target="_blank" rel="noopener noreferrer">GitHub Tokens <span class="arr" aria-hidden="true">↗</span></a>
-            </div>
         </section>
 
         <section class="redirects-section" aria-labelledby="lbl-redirects">
@@ -284,7 +275,7 @@
                 <select id="na-group" class="edit-select"></select>
                 <label class="sr-only" for="na-status" data-i18n="lbl_status">Tipo de redirecionamento</label>
                 <select id="na-status" class="edit-select"></select>
-                <button class="act-btn ok" type="submit" data-i18n-attr="aria-label:add;title:add" aria-label="Adicionar">+</button>
+                <button class="act-btn ok" type="submit" data-i18n="add_btn">+ adicionar</button>
                 <p id="add-error" class="field-error" role="alert" hidden></p>
             </form>
 
@@ -317,6 +308,21 @@
                     <button class="act-btn" type="button" data-action="discard-pastes" data-i18n="discard">descartar</button>
                     <button class="act-btn ok" type="button" data-action="save-pastes" data-i18n="save">salvar</button>
                 </div>
+            </div>
+        </section>
+
+        <section class="repos-section" aria-labelledby="lbl-repos">
+            <h2 class="section-label" id="lbl-repos" data-i18n="lbl_repos">Repositórios</h2>
+            <div class="repos" id="repos-grid"></div>
+        </section>
+
+        <section aria-labelledby="lbl-links">
+            <h2 class="section-label" id="lbl-links" data-i18n="lbl_links">Links Úteis</h2>
+            <div class="useful-links">
+                <a href="https://dash.cloudflare.com" class="useful-link" target="_blank" rel="noopener noreferrer">Cloudflare <span class="arr" aria-hidden="true">↗</span></a>
+                <a href="https://github.com/lucafchala" class="useful-link" target="_blank" rel="noopener noreferrer">GitHub <span class="arr" aria-hidden="true">↗</span></a>
+                <a href="https://status.lucafchala.com" class="useful-link" target="_blank" rel="noopener noreferrer">Status <span class="arr" aria-hidden="true">↗</span></a>
+                <a href="https://github.com/settings/personal-access-tokens" class="useful-link" target="_blank" rel="noopener noreferrer">GitHub Tokens <span class="arr" aria-hidden="true">↗</span></a>
             </div>
         </section>
     </main>
@@ -443,11 +449,11 @@
     const STRINGS = {
         pt: {
             h1: 'Painel <em>de</em><br>Controle',
-            confirm: 'Confirmar', rule: 'SERVIÇOS', skip: 'Pular para o conteúdo', prefs: 'Preferências', theme: 'Alternar tema', logout: 'sair', close: 'Fechar',
+            confirm: 'Confirmar', gh_btn: 'GH: configurações do GitHub', add_btn: '+ adicionar', skip: 'Pular para o conteúdo', prefs: 'Preferências', theme: 'Alternar tema', logout: 'sair', close: 'Fechar',
             shortcuts: 'atalhos: <kbd>/</kbd> filtrar · <kbd>n</kbd> novo link · <kbd>⌘S</kbd> salvar · <kbd>esc</kbd> cancelar',
             lbl_services: 'Serviços', lbl_repos: 'Repositórios', lbl_links: 'Links Úteis', lbl_redirects: 'Redirecionamentos', lbl_pastes: 'Pastes',
             copy: 'copiar', copied: 'copiado!', copy_failed: 'não foi possível copiar', open: 'abrir', edit: 'editar', del: 'remover', qr: 'QR',
-            up: 'subir', down: 'descer', ok: 'ok', cancel: 'cancelar', save: 'salvar', discard: 'descartar', saving: 'salvando…', add: 'Adicionar',
+            up: 'subir', down: 'descer', ok: 'ok', cancel: 'cancelar', save: 'salvar', discard: 'descartar', saving: 'salvando…',
             search_ph: 'filtrar…', search_label: 'Filtrar redirecionamentos e pastes', no_results: 'Nenhum resultado.', loading: 'Carregando…',
             slug_ph: 'slug', lbl_slug: 'Slug', lbl_dest: 'Destino', lbl_group: 'Grupo', lbl_status: 'Tipo de redirecionamento',
             groups: { contact: 'contato', events: 'eventos', video: 'vídeo', tools: 'ferramentas' },
@@ -501,11 +507,11 @@
         },
         en: {
             h1: 'Control <em>Panel</em>',
-            confirm: 'Confirm', rule: 'SERVICES', skip: 'Skip to content', prefs: 'Preferences', theme: 'Toggle theme', logout: 'log out', close: 'Close',
+            confirm: 'Confirm', gh_btn: 'GH: GitHub settings', add_btn: '+ add', skip: 'Skip to content', prefs: 'Preferences', theme: 'Toggle theme', logout: 'log out', close: 'Close',
             shortcuts: 'shortcuts: <kbd>/</kbd> filter · <kbd>n</kbd> new link · <kbd>⌘S</kbd> save · <kbd>esc</kbd> cancel',
             lbl_services: 'Services', lbl_repos: 'Repositories', lbl_links: 'Useful Links', lbl_redirects: 'Redirects', lbl_pastes: 'Pastes',
             copy: 'copy', copied: 'copied!', copy_failed: 'could not copy', open: 'open', edit: 'edit', del: 'remove', qr: 'QR',
-            up: 'move up', down: 'move down', ok: 'ok', cancel: 'cancel', save: 'save', discard: 'discard', saving: 'saving…', add: 'Add',
+            up: 'move up', down: 'move down', ok: 'ok', cancel: 'cancel', save: 'save', discard: 'discard', saving: 'saving…',
             search_ph: 'filter…', search_label: 'Filter redirects and pastes', no_results: 'No results.', loading: 'Loading…',
             slug_ph: 'slug', lbl_slug: 'Slug', lbl_dest: 'Destination', lbl_group: 'Group', lbl_status: 'Redirect type',
             groups: { contact: 'contact', events: 'events', video: 'video', tools: 'tools' },
@@ -1321,16 +1327,16 @@ ${GEN_FONTS}
 ${GEN_BASE}
 body{min-height:100vh;max-width:720px;margin:0 auto;padding:48px 32px 72px}
 header{margin-bottom:44px;animation:rise .9s cubic-bezier(.16,1,.3,1) both}
-.name{font-family:var(--serif);font-size:clamp(40px,10vw,72px);font-weight:600;line-height:1.05;letter-spacing:-.035em;margin-bottom:18px;overflow-wrap:anywhere}
+.name{font-family:var(--serif);font-size:clamp(30px,10vw,72px);font-weight:600;line-height:1.05;letter-spacing:-.035em;margin-bottom:18px;overflow-wrap:anywhere}
 .name em{color:var(--accent);font-style:normal}
 .micro{color:var(--muted);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
 .rule{display:flex;align-items:center;gap:16px;margin:36px 0 14px;color:var(--muted);font-size:10px;letter-spacing:.1em}
 .rule::before,.rule::after{content:'';flex:1;height:1px;background:var(--border)}
-.hubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;animation:rise .9s cubic-bezier(.16,1,.3,1) .05s both}
+.hubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,46%),1fr));gap:8px;animation:rise .9s cubic-bezier(.16,1,.3,1) .05s both}
 .hub{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--ctrl-bg);text-decoration:none;transition:border-color .15s,background .15s}
 .hub:hover{border-color:var(--accent-dim);background:var(--bg)}
 .hub-name{font-family:var(--serif);font-size:17px;font-weight:600;color:var(--text);line-height:1.2}
-.hub-sub{font-size:10px;color:var(--muted)}
+.hub-sub{font-size:11px;color:var(--muted)}
 .list{animation:rise .9s cubic-bezier(.16,1,.3,1) .12s both}
 .tools{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 #q{flex:1;min-width:0;background:var(--ctrl-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--mono);font-size:13px;padding:8px 12px}
@@ -1341,19 +1347,20 @@ summary{list-style:none;font-size:10px;letter-spacing:.12em;text-transform:upper
 summary::-webkit-details-marker{display:none}
 summary::after{content:'';flex:1;height:1px;background:var(--border)}
 summary:hover{color:var(--text)}
-.group-toggle{font-size:8px;transition:transform .2s}
+.group-toggle{font-size:10px;transition:transform .2s}
 details:not([open]) .group-toggle{transform:rotate(-90deg)}
-.group-count{font-size:9px}
+.group-count{font-size:10px}
 .rows{list-style:none}
 .item{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--border)}
 .item:last-child{border-bottom:none}
-.item-slug{font-size:12px;color:var(--accent);text-decoration:none;overflow-wrap:anywhere}
+.item-slug{font-size:13px;padding:4px 0;color:var(--accent);text-decoration:none;overflow-wrap:anywhere}
 .item-slug:hover{text-decoration:underline}
 .item-dest{font-size:11px;color:var(--muted);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item-actions{display:flex;gap:5px}
 .empty{padding:20px 0;color:var(--muted);font-size:12px;text-align:center}
 footer{margin-top:48px;font-size:10px;color:var(--muted);line-height:1.6}
 @media(max-width:540px){body{padding:28px 18px 52px}.item{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"slug actions" "dest dest"}.item-slug{grid-area:slug}.item-dest{grid-area:dest;white-space:normal;overflow-wrap:anywhere}.item-actions{grid-area:actions}}
+@media(max-width:360px){.hub{padding:12px 10px}.hub-name{font-size:15px}}
 </style>
 </head>
 <body>
@@ -2083,7 +2090,7 @@ ${meta}<pre class="paste-pre" id="paste-body">${esc(p.content || '')}</pre>
         }).join('');
     }
     function renderRepos() {
-        el('repos-grid').innerHTML = REPOS.map(r => `<div class="repo-tile"><div class="repo-body"><span class="repo-name">${esc(r.name)}</span>${r.note ? `<span class="repo-note">${esc(s().repo_hub)}</span>` : ''}</div><a href="https://github.com/${esc(r.repo)}" class="repo-gh" target="_blank" rel="noopener noreferrer" aria-label="${esc(r.name)} — GitHub">→ GH</a></div>`).join('');
+        el('repos-grid').innerHTML = REPOS.map(r => `<div class="repo-tile"><div class="repo-body"><span class="repo-name">${esc(r.name)}</span>${r.note ? `<span class="repo-note">${esc(s().repo_hub)}</span>` : ''}</div><a href="https://github.com/${esc(r.repo)}" class="repo-gh" target="_blank" rel="noopener noreferrer" aria-label="→ GH: ${esc(r.name)}">→ GH</a></div>`).join('');
     }
 
     /* ── Lang / theme ── */
