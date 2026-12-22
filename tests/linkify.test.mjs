@@ -18,6 +18,7 @@ const ENTRADAS = [
   'fim de frase https://a.com/b).',
   '<script>alert(1)</script> https://x.com',
   'sem link nenhum & < >',
+  'https://pt.wikipedia.org/wiki/Nirvana_(banda) e (veja https://pt.wikipedia.org/wiki/Nirvana_(banda)).',
 ];
 
 test('a prévia escapa e liga URL e e-mail como o paste.js', () => {
@@ -28,6 +29,8 @@ test('a prévia escapa e liga URL e e-mail como o paste.js', () => {
   assert.match(r[3], /<a href="https:\/\/a\.com\/b"[^>]*>https:\/\/a\.com\/b<\/a>\)\./);
   assert.doesNotMatch(r[4], /<script>/);
   assert.equal(r[5], 'sem link nenhum &amp; &lt; &gt;');
+  assert.deepEqual([...r[6].matchAll(/href="([^"]+)"/g)].map(m => m[1]), Array(2).fill('https://pt.wikipedia.org/wiki/Nirvana_(banda)'));
+  assert.ok(r[6].endsWith('</a>).'));
 });
 
 const pasteJs = new URL('../../paste.lucafchala.com/paste.js', import.meta.url);
