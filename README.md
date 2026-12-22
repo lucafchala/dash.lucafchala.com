@@ -47,6 +47,7 @@ Um PURL é `lucafchala.com/<slug> → destino`. Os mesmos links funcionam em `ur
   - sem duplicados;
   - sem nomes reservados que colidiriam com arquivos dos sites (`robots.txt`, `status`, `fonts`, `404`…);
   - destino `http(s)` completo;
+  - linha do `_redirects` com até 1.000 caracteres (acima disso o Cloudflare Pages ignora o link sem avisar);
   - o erro aparece ao lado do campo.
 - **302 ou 301 por link.** O padrão é **302**: navegadores guardam o 301 para sempre, então mudar o destino não chegaria a quem já clicou. Marque 301 só em links que nunca vão mudar.
 - **Reordenar dentro do grupo** (↑/↓ no modo de edição).

@@ -491,7 +491,7 @@
             err: {
                 slug_required: 'Informe o slug.', slug_invalid: 'Use letras minúsculas, números, ".", "_" ou "-" (sem espaços, sem começar com símbolo).',
                 slug_reserved: s => `"/${s}" é reservado por um arquivo do site.`, slug_dup: s => `"/${s}" já existe.`,
-                dest_invalid: 'Destino precisa ser uma URL http(s) completa.', content_required: 'O conteúdo não pode ficar vazio.',
+                dest_invalid: 'Destino precisa ser uma URL http(s) completa.', dest_long: 'Destino longo demais: o link curto não funcionaria. O limite é de 1.000 caracteres na linha toda.', content_required: 'O conteúdo não pode ficar vazio.',
                 fp_invalid: 'Fingerprint: 40 caracteres hexadecimais.', network: 'Falha de rede.', session: 'Sessão expirada.',
                 repo_invalid: r => `Repositório inválido: "${r}" (use dono/nome).`, not_loaded: 'Dados não carregados — recarregue antes de salvar.',
             },
@@ -549,7 +549,7 @@
             err: {
                 slug_required: 'Enter a slug.', slug_invalid: 'Use lowercase letters, digits, ".", "_" or "-" (no spaces, must not start with a symbol).',
                 slug_reserved: s => `"/${s}" is reserved by a file on the site.`, slug_dup: s => `"/${s}" already exists.`,
-                dest_invalid: 'Destination must be a full http(s) URL.', content_required: 'Content cannot be empty.',
+                dest_invalid: 'Destination must be a full http(s) URL.', dest_long: 'Destination too long: the short link would not work. The limit is 1,000 characters for the whole line.', content_required: 'Content cannot be empty.',
                 fp_invalid: 'Fingerprint: 40 hex characters.', network: 'Network error.', session: 'Session expired.',
                 repo_invalid: r => `Invalid repository: "${r}" (use owner/name).`, not_loaded: 'Data not loaded — reload before saving.',
             },
@@ -625,12 +625,16 @@
         if (taken.includes(slug)) return s().err.slug_dup(slug);
         return null;
     }
-    function checkDest(dest) {
+    // Cloudflare Pages silently skips a _redirects line over 1,000 characters.
+    const REDIRECT_LINE_MAX = 1000;
+    function redirectLine(r) { return `/${r.slug}  ${r.destination}  ${r.status === 301 ? 301 : 302}`; }
+    function checkDest(dest, slug) {
         if (!dest || /\s/.test(dest)) return s().err.dest_invalid;
         try {
             const u = new URL(dest);
             if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) return s().err.dest_invalid;
         } catch { return s().err.dest_invalid; }
+        if (redirectLine({ slug, destination: dest }).length > REDIRECT_LINE_MAX) return s().err.dest_long;
         return null;
     }
     function normalizePurl(r) {
@@ -984,7 +988,7 @@
         const slug = el('na-slug').value.trim().replace(/^\/+/, '');
         const dest = el('na-dest').value.trim();
         const taken = purl.items.map(r => r.slug);
-        const err = checkSlug(slug, RESERVED_PURL, taken) || checkDest(dest);
+        const err = checkSlug(slug, RESERVED_PURL, taken) || checkDest(dest, slug);
         showFieldError('add-error', err, [el('na-slug'), el('na-dest')]);
         if (err) { (checkSlug(slug, RESERVED_PURL, taken) ? el('na-slug') : el('na-dest')).focus(); return; }
         const item = normalizePurl({ slug, destination: dest, group: el('na-group').value, status: el('na-status').value });
@@ -1003,7 +1007,7 @@
         const slug = el('ep-slug').value.trim().replace(/^\/+/, '');
         const dest = el('ep-dest').value.trim();
         const taken = purl.items.filter((_, i) => i !== idx).map(r => r.slug);
-        const err = checkSlug(slug, RESERVED_PURL, taken) || checkDest(dest);
+        const err = checkSlug(slug, RESERVED_PURL, taken) || checkDest(dest, slug);
         showFieldError('ep-error', err, [el('ep-slug'), el('ep-dest')]);
         if (err) return;
         purl.items[idx] = normalizePurl({ slug, destination: dest, group: el('ep-group').value, status: el('ep-status').value });
@@ -1072,7 +1076,7 @@
         ];
         byGroup(items).forEach(([g, rs]) => {
             lines.push(`# ── ${g} ──`);
-            rs.forEach(r => lines.push(`/${r.slug}  ${r.destination}  ${r.status === 301 ? 301 : 302}`));
+            rs.forEach(r => lines.push(redirectLine(r)));
             lines.push('');
         });
         return lines.join('\n');
@@ -1822,7 +1826,7 @@ ${meta}<pre class="paste-pre" id="paste-body">${esc(p.content || '')}</pre>
         const seen = [];
         const items = list.map((r, i) => {
             const n = normalizePurl(r || {});
-            const e = checkSlug(n.slug, RESERVED_PURL, seen) || checkDest(n.destination);
+            const e = checkSlug(n.slug, RESERVED_PURL, seen) || checkDest(n.destination, n.slug);
             if (e) errors.push(`#${i + 1} ${n.slug || '?'}: ${e}`);
             seen.push(n.slug);
             return n;
