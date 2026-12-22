@@ -296,30 +296,28 @@ function loginHTML({ theme, next, error }) {
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Painel — lucafchala</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="${theme === 'light' ? '#f4efe6' : '#0d0c0a'}">
+<meta name="theme-color" content="${theme === 'light' ? '#f0ece8' : '#0a0a0a'}">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
-<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script data-cfasync="false" src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>
-@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url('/fonts/cormorant-garamond-latin.woff2') format('woff2')}
-@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:300 700;font-display:swap;src:url('/fonts/cormorant-garamond-italic-latin.woff2') format('woff2')}
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:300 500;font-display:swap;src:url('/fonts/jetbrains-mono-latin.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/inter-latin-wght-normal.woff2') format('woff2')}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#0d0c0a;--border:#252220;--text:#e6e1d6;--muted:#948a7c;--accent:#c08030;--accent-dim:#6a4818;--ctrl-bg:#161412;--err:#e07060}
-[data-theme=light]{--bg:#f4efe6;--border:#d8d1c4;--text:#1c1a17;--muted:#6b6152;--accent:#8a5712;--accent-dim:#c89050;--ctrl-bg:#ede8df;--err:#a8321f}
-html{background:var(--bg);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.75;-webkit-font-smoothing:antialiased;color-scheme:dark}
+:root{--bg:#0a0a0a;--border:#2e2e2e;--text:#f0ebe5;--muted:#9a948c;--accent:#c0a060;--accent-dim:#6b5a35;--ctrl-bg:#111111;--err:#e0705f}
+[data-theme=light]{--bg:#f0ece8;--border:#c9c4be;--text:#1a1715;--muted:#5f5852;--accent:#8a6428;--accent-dim:#c7a56d;--ctrl-bg:#ffffff;--err:#a8321f}
+html{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;color-scheme:dark}
 [data-theme=light]{color-scheme:light}
 body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px}
 .box{width:100%;max-width:340px;animation:rise .7s cubic-bezier(.16,1,.3,1) both}
-h1{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,9vw,52px);font-weight:300;line-height:.95;letter-spacing:-.025em;margin-bottom:36px}
-h1 em{font-style:italic;color:var(--accent)}
+h1{font-size:clamp(36px,10vw,48px);font-weight:600;line-height:1.05;letter-spacing:-.035em;margin-bottom:32px}
+h1 em{font-style:normal;color:var(--accent)}
 .fields{display:flex;flex-direction:column;gap:18px}
 .field{display:flex;flex-direction:column;gap:6px}
-.field label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.field input{background:var(--ctrl-bg);border:1px solid var(--border);border-radius:2px;color:var(--text);font-family:inherit;font-size:16px;padding:10px 12px;width:100%}
+.field label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.field input{background:var(--ctrl-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-size:16px;padding:10px 12px;width:100%}
 .field input:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.error{font-size:12px;color:var(--err)}
-.btn{background:none;border:1px solid var(--accent-dim);border-radius:2px;color:var(--accent);font-family:inherit;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:12px 22px;cursor:pointer;transition:border-color .15s;margin-top:4px}
+.error{font-size:13px;color:var(--err)}
+.btn{background:none;border:1px solid var(--accent-dim);border-radius:8px;color:var(--accent);font-family:inherit;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:12px 22px;cursor:pointer;transition:border-color .15s;margin-top:4px}
 .btn:hover{border-color:var(--accent)}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){.box{animation:none}}
