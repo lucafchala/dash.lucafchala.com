@@ -54,6 +54,19 @@ describe('recarregar com alterações não salvas', () => {
   });
 });
 
+describe('destino de link curto', () => {
+  const checkDest = new Function('s', `const REDIRECT_LINE_MAX = 1000;${html.match(/\n    function redirectLine\(.*/)[0]}${pega('checkDest')}return checkDest;`)(
+    () => ({ err: { dest_invalid: 'inválido', dest_long: 'longo' } }));
+  const url = n => 'https://a.com/'.padEnd(n, 'x');
+
+  test('recusa a linha que o Cloudflare ignoraria (mais de 1.000 caracteres)', () => {
+    const sobra = '/abc'.length + 2 + 2 + '302'.length;
+    assert.equal(checkDest(url(1000 - sobra), 'abc'), null);
+    assert.equal(checkDest(url(1001 - sobra), 'abc'), 'longo');
+    assert.equal(checkDest('ftp://a.com', 'abc'), 'inválido');
+  });
+});
+
 describe('linha aberta para edição', () => {
   test('o texto digitado e o cursor sobrevivem a um redesenho da lista', () => {
     let campos;
