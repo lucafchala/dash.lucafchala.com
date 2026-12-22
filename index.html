@@ -686,6 +686,7 @@
         try { data = text ? JSON.parse(text) : null; } catch { /* non-JSON body */ }
         if (res.status === 401 && serverGh && data && data.login) { sessionExpired(); throw new GhError(s().err.session, 401); }
         if (!res.ok) throw new GhError((data && data.message) || `HTTP ${res.status}`, res.status);
+        if (serverGh && el('banner').dataset.session) { el('banner').dataset.session = ''; updateBanner(); } // signed in again in another tab
         return data;
     }
 
@@ -881,6 +882,26 @@
     const query = () => el('search').value.trim().toLowerCase();
     const groupLabel = g => s().groups[g] || g;
 
+    /* A row open for editing holds text that isn't in purl.items yet, and the
+       list is redrawn under it (clicks arriving, a save ending, ↑/↓, PT|EN):
+       the draft and the caret go across the redraw. */
+    const EDIT_FIELDS = ['ep-slug', 'ep-dest', 'ep-group', 'ep-status'];
+    function readDraft() {
+        const form = document.querySelector('[data-form="edit-purl"]');
+        if (!form || form.dataset.slug !== editingSlug) return null;
+        const a = document.activeElement;
+        return { values: EDIT_FIELDS.map(id => el(id).value), focused: form.contains(a), id: a && a.id, from: a && a.selectionStart, to: a && a.selectionEnd };
+    }
+    function restoreDraft(draft) {
+        if (!el('ep-slug')) return;
+        if (!draft) { el('ep-slug').focus(); return; }
+        EDIT_FIELDS.forEach((id, i) => { el(id).value = draft.values[i]; });
+        if (!draft.focused) return;
+        const target = EDIT_FIELDS.includes(draft.id) ? el(draft.id) : el('ep-slug');
+        target.focus();
+        if (target.id === draft.id && draft.from != null) target.setSelectionRange(draft.from, draft.to);
+    }
+
     function renderRedirects() {
         const list = el('redirects-list');
         const auth = isAuth();
@@ -893,8 +914,9 @@
         if (!auth) html += `<p class="auth-notice">${esc(s().auth_notice_purl)} <button class="link-btn" type="button" data-action="settings">${esc(s().configure)}</button></p>`;
         if (!items.length) html += `<p class="empty">${esc(purl.items.length ? s().no_results : s().loading)}</p>`;
         else html += renderGroups(items, auth && purl.loaded, !!q);
+        const draft = readDraft();
         list.innerHTML = html;
-        if (editingSlug !== null) { const i = el('ep-slug'); if (i) i.focus(); }
+        if (editingSlug !== null) restoreDraft(draft);
     }
 
     function renderGroups(items, editable, searching) {
@@ -994,13 +1016,19 @@
         afterPurlChange();
     }
 
+    /* The undo toast outlives the deletion: after "descartar" or a new item
+       with the same slug it would put a second copy of the slug in the file. */
+    function restoreRemoved(items, idx, removed) {
+        if (!items.some(x => x.slug === removed.slug)) items.splice(Math.min(idx, items.length), 0, removed);
+    }
+
     function deletePurl(slug) {
         const idx = purl.items.findIndex(r => r.slug === slug);
         if (idx === -1) return;
         const [removed] = purl.items.splice(idx, 1);
         editingSlug = null;
         afterPurlChange();
-        toast(s().deleted(`/${slug}`), { action: s().undo, onAction: () => { purl.items.splice(Math.min(idx, purl.items.length), 0, removed); afterPurlChange(); } });
+        toast(s().deleted(`/${slug}`), { action: s().undo, onAction: () => { restoreRemoved(purl.items, idx, removed); afterPurlChange(); } });
     }
 
     function afterPurlChange() { renderRedirects(); updatePurlSaveBar(); }
@@ -1697,7 +1725,7 @@ ${meta}<pre class="paste-pre" id="paste-body">${esc(p.content || '')}</pre>
         if (idx === -1) return;
         const [removed] = paste.items.splice(idx, 1);
         afterPasteChange();
-        toast(s().deleted(slug), { action: s().undo, onAction: () => { paste.items.splice(Math.min(idx, paste.items.length), 0, removed); afterPasteChange(); } });
+        toast(s().deleted(slug), { action: s().undo, onAction: () => { restoreRemoved(paste.items, idx, removed); afterPasteChange(); } });
     }
 
     function afterPasteChange() { renderPastes(); updatePasteSaveBar(); }
@@ -2168,10 +2196,14 @@ ${meta}<pre class="paste-pre" id="paste-body">${esc(p.content || '')}</pre>
             return !!(await r.json()).configured;
         } catch { return false; }
     }
+    /* "Tentar de novo" and saving the settings also land here: a list with
+       unsaved edits (or being saved) is only redrawn, not fetched over them.
+       Its SHA is still checked on save, so nothing newer gets overwritten. */
     async function reloadAll() {
         serverGh = await probeProxy();
         updateGhBtn();
-        await Promise.all([loadPurls(), loadPastes()]);
+        const keep = (st, dirty) => st.loaded && (dirty() || st.saving);
+        await Promise.all([keep(purl, purlDirty) ? afterPurlChange() : loadPurls(), keep(paste, pasteDirty) ? afterPasteChange() : loadPastes()]);
     }
     /* /api/resumo, never /api/status: resumo only reads status's D1 snapshot
        (small, CORS-open, cached), while /api/status sweeps every subdomain and
