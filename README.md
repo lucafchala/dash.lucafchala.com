@@ -25,6 +25,8 @@ Quatro Pages Functions dão a ele um backend mínimo:
 
 ### Serviços, repositórios e links
 
+A página segue a ordem de uso: serviços, redirecionamentos, pastes e, no fim, os atalhos de repositórios e links úteis.
+
 - **Serviços:** cards para cada subdomínio, com um ponto de status **ao vivo** lido de `status.lucafchala.com/api/resumo` — o retrato que a página de status já guardou, sem disparar varredura (verde / amarelo / vermelho, com texto alternativo para leitores de tela). Retrato atrasado ou indisponível → ponto neutro ("status desconhecido"), nunca verde.
 - **Repositórios:** atalhos para cada repositório do ecossistema no GitHub.
 - **Links úteis:** Cloudflare, GitHub, Status, tokens do GitHub.

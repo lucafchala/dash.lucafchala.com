@@ -111,6 +111,7 @@
         /* ── Redirects + Pastes ── */
         .redirects-section { animation: rise 0.9s cubic-bezier(0.16,1,0.3,1) 0.36s both; }
         .pastes-section { animation: rise 0.9s cubic-bezier(0.16,1,0.3,1) 0.44s both; margin-top: 52px; }
+        .repos-section { margin-top: 52px; }
         #search { background: var(--ctrl-bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: var(--mono); font-size: 12px; padding: 5px 10px; width: 150px; transition: border-color 0.15s, width 0.2s; }
         #search:focus { border-color: var(--accent-dim); width: 190px; }
         #search::placeholder { color: var(--muted); }
@@ -200,6 +201,11 @@
 
         @media (max-width: 560px) {
             body { padding: 28px 18px 52px; }
+            /* Duas colunas: em uma só, os links e pastes começavam depois de três telas. */
+            .hubs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+            .hub { padding: 12px; }
+            .hub:not(.hub-primary) .hub-url { display: none; }
+            .hub-name { font-size: 16px; }
             .repos { grid-template-columns: 1fr; }
             .item { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "slug actions" "dest dest"; }
             .item-slug { grid-area: slug; } .item-dest { grid-area: dest; white-space: normal; overflow-wrap: anywhere; } .item-actions { grid-area: actions; }
@@ -244,21 +250,6 @@
         <section aria-labelledby="lbl-services">
             <h2 class="section-label" id="lbl-services" data-i18n="lbl_services">Serviços</h2>
             <div class="hubs" id="hubs-grid"></div>
-        </section>
-
-        <section aria-labelledby="lbl-repos">
-            <h2 class="section-label" id="lbl-repos" data-i18n="lbl_repos">Repositórios</h2>
-            <div class="repos" id="repos-grid"></div>
-        </section>
-
-        <section aria-labelledby="lbl-links">
-            <h2 class="section-label" id="lbl-links" data-i18n="lbl_links">Links Úteis</h2>
-            <div class="useful-links">
-                <a href="https://dash.cloudflare.com" class="useful-link" target="_blank" rel="noopener noreferrer">Cloudflare <span class="arr" aria-hidden="true">↗</span></a>
-                <a href="https://github.com/lucafchala" class="useful-link" target="_blank" rel="noopener noreferrer">GitHub <span class="arr" aria-hidden="true">↗</span></a>
-                <a href="https://status.lucafchala.com" class="useful-link" target="_blank" rel="noopener noreferrer">Status <span class="arr" aria-hidden="true">↗</span></a>
-                <a href="https://github.com/settings/personal-access-tokens" class="useful-link" target="_blank" rel="noopener noreferrer">GitHub Tokens <span class="arr" aria-hidden="true">↗</span></a>
-            </div>
         </section>
 
         <section class="redirects-section" aria-labelledby="lbl-redirects">
@@ -317,6 +308,21 @@
                     <button class="act-btn" type="button" data-action="discard-pastes" data-i18n="discard">descartar</button>
                     <button class="act-btn ok" type="button" data-action="save-pastes" data-i18n="save">salvar</button>
                 </div>
+            </div>
+        </section>
+
+        <section class="repos-section" aria-labelledby="lbl-repos">
+            <h2 class="section-label" id="lbl-repos" data-i18n="lbl_repos">Repositórios</h2>
+            <div class="repos" id="repos-grid"></div>
+        </section>
+
+        <section aria-labelledby="lbl-links">
+            <h2 class="section-label" id="lbl-links" data-i18n="lbl_links">Links Úteis</h2>
+            <div class="useful-links">
+                <a href="https://dash.cloudflare.com" class="useful-link" target="_blank" rel="noopener noreferrer">Cloudflare <span class="arr" aria-hidden="true">↗</span></a>
+                <a href="https://github.com/lucafchala" class="useful-link" target="_blank" rel="noopener noreferrer">GitHub <span class="arr" aria-hidden="true">↗</span></a>
+                <a href="https://status.lucafchala.com" class="useful-link" target="_blank" rel="noopener noreferrer">Status <span class="arr" aria-hidden="true">↗</span></a>
+                <a href="https://github.com/settings/personal-access-tokens" class="useful-link" target="_blank" rel="noopener noreferrer">GitHub Tokens <span class="arr" aria-hidden="true">↗</span></a>
             </div>
         </section>
     </main>
