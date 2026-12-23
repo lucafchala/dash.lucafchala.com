@@ -92,3 +92,32 @@ describe('linha aberta para edição', () => {
     assert.match(pega('renderRedirects'), /const draft = readDraft\(\);\s+list\.innerHTML = html;\s+if \(editingSlug !== null\) restoreDraft\(draft\);/);
   });
 });
+
+describe('página de paste que não deu para apagar', () => {
+  function painel(falha) {
+    const guardado = {};
+    const localStorage = { getItem: k => guardado[k] ?? null, setItem: (k, v) => { guardado[k] = v; } };
+    const applyWrite = async (w, results) => { results.push({ repo: w.repo, path: w.path, state: w.del ? (falha.agora ? 'failed' : 'deleted') : 'unchanged' }); };
+    return new Function('localStorage', 'applyWrite', 'diffBySlug', 'genPasteShell', 'genPasteSitemap', 'isManagedPastePage',
+      `${pega('pendingPages')}${pega('runWrites')}${pega('pasteWrites')}return { runWrites, pasteWrites };`)(
+      localStorage, applyWrite, (a, b) => ({ added: [], changed: [], removed: a.filter(x => !b.some(y => y.slug === x.slug)).map(x => x.slug) }), () => '', () => '', () => true);
+  }
+  const apaga = ws => ws.filter(w => w.del).map(w => w.path);
+
+  test('é tentada de novo na próxima vez, até dar certo', async () => {
+    const falha = { agora: true };
+    const p = painel(falha);
+    await p.runWrites(p.pasteWrites([{ slug: 'velho' }], [], 'r'), []);
+    falha.agora = false;
+    const depois = p.pasteWrites([], [], 'r', true);
+    assert.deepEqual(apaga(depois), ['velho/index.html']);
+    await p.runWrites(depois, []);
+    assert.deepEqual(apaga(p.pasteWrites([], [], 'r', true)), []);
+  });
+
+  test('não apaga a página se o slug voltou a existir', async () => {
+    const p = painel({ agora: true });
+    await p.runWrites(p.pasteWrites([{ slug: 'velho' }], [], 'r'), []);
+    assert.deepEqual(apaga(p.pasteWrites([], [{ slug: 'velho' }], 'r', true)), []);
+  });
+});
