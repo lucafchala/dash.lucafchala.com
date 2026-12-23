@@ -27,7 +27,7 @@ Quatro Pages Functions dão a ele um backend mínimo:
 
 A página segue a ordem de uso: serviços, redirecionamentos, pastes e, no fim, os atalhos de repositórios e links úteis.
 
-- **Serviços:** cards para cada subdomínio, com um ponto de status **ao vivo** lido de `status.lucafchala.com/api/resumo` — o retrato que a página de status já guardou, sem disparar varredura (verde / amarelo / vermelho, com texto alternativo para leitores de tela). Retrato atrasado ou indisponível → ponto neutro ("status desconhecido"), nunca verde.
+- **Serviços:** cards para os subdomínios de uso diário (sem `hevy` e `restricted`), com um ponto de status **ao vivo** lido de `status.lucafchala.com/api/resumo` — o retrato que a página de status já guardou, sem disparar varredura (verde / amarelo / vermelho, com texto alternativo para leitores de tela). Retrato atrasado ou indisponível → ponto neutro ("status desconhecido"), nunca verde.
 - **Repositórios:** atalhos para cada repositório do ecossistema no GitHub.
 - **Links úteis:** Cloudflare, GitHub, Status, tokens do GitHub.
 
@@ -142,7 +142,7 @@ Regras dos geradores:
 | `TURNSTILE_SECRET_KEY` | sim | Chave secreta do Cloudflare Turnstile (a chave do site está em `_middleware.js`) |
 | `GH_PAT` | recomendado | Token *fine-grained* do GitHub com **Contents: read + write** só em `lucafchala.com`, `dash.lucafchala.com`, `paste.lucafchala.com` e `url.lucafchala.com` |
 | `DASH_KV` | opcional | Binding de KV para o limite de tentativas de login valer entre instâncias (sem ele, o limite é em memória e zera a cada cold start). Se o KV falhar — cota do dia ou mais de uma escrita por segundo na mesma chave —, a contagem segue em memória e o login continua funcionando |
-| `GH_REPOS` | opcional | Lista (separada por vírgulas) que substitui os 4 repositórios permitidos no proxy |
+| `GH_REPOS` | opcional | Lista (separada por vírgulas) que substitui os 4 repositórios que o proxy pode **ler**. Gravar continua valendo só nos arquivos dos 4 padrão (`WRITE_RULES` em `functions/api/github.js`): para trocar um deles por outro, mude as regras também |
 | `CF_ANALYTICS_TOKEN` | opcional | Token da Cloudflare com **Zone › Analytics › Read** só na zona `lucafchala.com`, para a contagem de cliques (`/api/clicks`) |
 | `CF_ZONE_ID` | opcional | Zone ID de `lucafchala.com` (Overview da zona, coluna da direita). Sem os dois, o painel diz "Cliques: não configurado" |
 

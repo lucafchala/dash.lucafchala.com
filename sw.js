@@ -1,4 +1,4 @@
-const CACHE = 'dash-v6';
+const CACHE = 'dash-v7';
 const PRECACHE = [
     '/manifest.json', '/icon.svg',
     '/fonts/inter-latin-wght-normal.woff2', '/fonts/jetbrains-mono-latin.woff2',

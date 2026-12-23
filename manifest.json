@@ -4,8 +4,8 @@
   "description": "Painel de controle pessoal — lucafchala.com",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0d0c0a",
-  "theme_color": "#0d0c0a",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
   "lang": "pt-BR",
   "icons": [
     {
