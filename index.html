@@ -612,7 +612,7 @@
        would shadow the file (Cloudflare applies _redirects before assets). */
     const RESERVED_PURL = new Set(['index.html', '404', '404.html', '404.js', 'url.js', 'robots.txt', 'sitemap.xml', '.well-known', 'data.json',
         'manifest.json', 'icon.svg', 'favicon.svg', 'favicon.ico', 'fonts', 'status', 'transferring', 'transferring.html', 'llms.txt', 'og.png', 'og.svg',
-        'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', '_redirects', '_headers', 'cdn-cgi', 'style.css', 'app.js', 'theme.js', 'todo.md', 'notice.css']);
+        'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', '_redirects', '_headers', 'cdn-cgi', 'style.css', 'app.js', 'theme.js', 'todo.md', 'notice.css', 'privacidade']);
     const RESERVED_PASTE = new Set(['index.html', 'pastes.json', 'sw.js', 'robots.txt', 'sitemap.xml', 'icon.svg', 'fonts', 'paste.js', 'paste.css', 'list.js',
         'theme.js', '_redirects', '_headers', 'cloudspot_deprecation', 'cdn-cgi', '.well-known', 'readme.md']);
 
@@ -1145,6 +1145,10 @@ var tb=document.getElementById('btn-theme');if(tb)tb.addEventListener('click',fu
     // paste já montam o próprio <nav> em volta do grupo interno.
     const GEN_CONTROLS_INNER = `<div class="controls-inner" role="group" data-i18n-attr="aria-label:prefs" aria-label="Preferências"><button class="ctrl-btn" type="button" data-lang-btn="pt" aria-pressed="true">PT</button><span class="ctrl-sep" aria-hidden="true">|</span><button class="ctrl-btn" type="button" data-lang-btn="en" aria-pressed="false">EN</button><span class="ctrl-sep" aria-hidden="true">·</span><button class="ctrl-btn theme" type="button" id="btn-theme" data-i18n-attr="aria-label:theme" aria-label="Alternar tema">◐</button></div>`;
     const GEN_CONTROLS = `<nav class="controls" aria-label="lucafchala.com">${GEN_CONTROLS_INNER}</nav>`;
+    /* The way back home, with the full name as the link text: that is what tells
+       a search engine whose site this is. Strings "by" / "privacy" come from
+       URL_T here and from paste.js there. */
+    const GEN_AUTHOR = '<span data-i18n="by">Site de</span> <a href="https://lucafchala.com/" rel="author">Luca Ferriani Chala</a> · <a href="https://lucafchala.com/privacidade/" data-i18n="privacy">Privacidade</a>';
 
     function gen404Html() {
         return `<!DOCTYPE html>
@@ -1289,14 +1293,14 @@ document.addEventListener('DOMContentLoaded',function(){
             hub_home: 'página principal', hub_fotos: 'fotografia', hub_radio: 'radioamadorismo', hub_paste: 'textos e snippets', hub_keys: 'chaves SSH / PGP',
             hub_proof: 'prova de identidade', hub_status: 'status dos serviços', hub_dash: 'painel de controle',
             hub_pu2xik: 'meu perfil de rádio', hub_pays: 'controle de assinaturas', hub_restricted: 'um quebra-cabeça de criptografia',
-            foot: 'Cada link funciona em lucafchala.com/<slug> e url.lucafchala.com/<slug>.', count_all: 'links', count_of: 'de' },
+            foot: 'Cada link funciona em lucafchala.com/<slug> e url.lucafchala.com/<slug>.', by: 'Site de', privacy: 'Privacidade', count_all: 'links', count_of: 'de' },
         en: { skip: 'Skip to content', prefs: 'Preferences', theme: 'Toggle theme', tagline: 'short, permanent links', pages: 'PAGES', links: 'LINKS',
             filter_label: 'Filter links', filter_ph: 'filter…', none: 'No links found.', copy: 'copy', copied: 'copied!', copy_failed: 'copy failed', open: 'open',
             g_contact: 'contact', g_events: 'events', g_video: 'video', g_tools: 'tools',
             hub_home: 'homepage', hub_fotos: 'photography', hub_radio: 'amateur radio', hub_paste: 'texts and snippets', hub_keys: 'SSH / PGP keys',
             hub_proof: 'identity proof', hub_status: 'service status', hub_dash: 'control panel',
             hub_pu2xik: 'my radio profile', hub_pays: 'subscription tracker', hub_restricted: 'a cryptography puzzle',
-            foot: 'Every link works at lucafchala.com/<slug> and url.lucafchala.com/<slug>.', count_all: 'links', count_of: 'of' },
+            foot: 'Every link works at lucafchala.com/<slug> and url.lucafchala.com/<slug>.', by: 'Site by', privacy: 'Privacy', count_all: 'links', count_of: 'of' },
     };
 
     function genUrlIndex(items) {
@@ -1317,14 +1321,15 @@ ${rows}
 <html lang="pt-BR" data-theme="dark">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>url.lucafchala.com — links curtos</title>
-<meta name="description" content="Todos os links curtos de lucafchala.com: contato, galerias de eventos, vídeos e ferramentas.">
+<title>Links curtos · Luca Ferriani Chala</title>
+<meta name="description" content="Todos os links curtos de Luca Ferriani Chala (@lucafchala): contato, galerias de eventos, vídeos e ferramentas.">
+<meta name="author" content="Luca Ferriani Chala">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="canonical" href="https://url.lucafchala.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="lucafchala.com">
-<meta property="og:title" content="url.lucafchala.com — links curtos">
-<meta property="og:description" content="Todos os links curtos de lucafchala.com.">
+<meta property="og:title" content="Links curtos · Luca Ferriani Chala">
+<meta property="og:description" content="Todos os links curtos de Luca Ferriani Chala (@lucafchala).">
 <meta property="og:url" content="https://url.lucafchala.com/">
 <meta property="og:image" content="https://lucafchala.com/og.png?v=2027">
 <meta name="twitter:card" content="summary_large_image">
@@ -1368,6 +1373,8 @@ details:not([open]) .group-toggle{transform:rotate(-90deg)}
 .item-actions{display:flex;gap:5px}
 .empty{padding:20px 0;color:var(--muted);font-size:12px;text-align:center}
 footer{margin-top:48px;font-size:10px;color:var(--muted);line-height:1.6}
+footer p+p{margin-top:8px}
+footer a{color:var(--accent);text-underline-offset:3px}
 @media(max-width:540px){body{padding:28px 18px 52px}.item{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"slug actions" "dest dest"}.item-slug{grid-area:slug}.item-dest{grid-area:dest;white-space:normal;overflow-wrap:anywhere}.item-actions{grid-area:actions}}
 @media(max-width:360px){.hub{padding:12px 10px}.hub-name{font-size:15px}}
 </style>
@@ -1395,7 +1402,8 @@ ${groups}
 ${hubs}
   </div>
 </nav>
-<footer><p data-i18n="foot">${esc(URL_T.pt.foot)}</p></footer>
+<footer><p data-i18n="foot">${esc(URL_T.pt.foot)}</p>
+<p>${GEN_AUTHOR}</p></footer>
 <script async data-cfasync="false" src="https://fotos.lucafchala.com/destaque.js"><\/script>
 </body>
 </html>
@@ -1454,7 +1462,7 @@ document.addEventListener('DOMContentLoaded',function(){
         const en = p.lang === 'en';
         const desc = (en ? (p.description_en || p.description) : (p.description || p.description_en)) || 'paste.lucafchala.com';
         const url = `https://paste.lucafchala.com/${slug}/`;
-        const title = p.title ? `${p.title} · Luca F. Chala` : `${slug} — paste.lucafchala.com`;
+        const title = `${p.title || slug} · Luca Ferriani Chala`;
         const robots = p.noindex ? '\n<meta name="robots" content="noindex, follow">' : '';
         const pgp = p.type === 'pgp';
         const meta = pgp && p.fingerprint ? `<dl class="meta"><div class="meta-row"><dt class="meta-label">fingerprint</dt><dd class="meta-val" id="paste-fp">${esc(fmtFingerprint(p.fingerprint))}</dd></div></dl>\n` : '';
@@ -1465,6 +1473,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">${robots}
+<meta name="author" content="Luca Ferriani Chala">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="canonical" href="${esc(url)}">
 <meta property="og:type" content="article">
@@ -1487,6 +1496,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <main class="content" id="paste-content" lang="${en ? 'en' : 'pt-BR'}">
 ${meta}<\!--email_off--><pre class="paste-pre" id="paste-body">${esc(p.content || '')}</pre><\!--/email_off-->
 </main>
+<footer class="foot">${GEN_AUTHOR}</footer>
 <script async data-cfasync="false" src="https://fotos.lucafchala.com/destaque.js"><\/script>
 </body>
 </html>

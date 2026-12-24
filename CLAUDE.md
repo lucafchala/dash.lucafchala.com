@@ -22,7 +22,7 @@ Weekly link check: `.github/workflows/links.yml` + `scripts/check-links.py`.
 - 401/403/429/999 are listed as "unverifiable", never broken.
 - It opens, updates and closes one `links-quebrados` issue.
 
-Paste fields for search: optional `title` (page title becomes "<title> · Luca F. Chala"; without it, the slug as before) and `noindex: true` (adds a robots noindex tag and leaves the page out of `sitemap.xml`). Both are in the paste editor.
+Paste fields for search: optional `title` (page title becomes "<title> · Luca Ferriani Chala"; without it, the slug takes its place) and `noindex: true` (adds a robots noindex tag and leaves the page out of `sitemap.xml`). Both are in the paste editor.
 
 Paste types:
 - `text`;
@@ -164,6 +164,7 @@ isAuth()                           // serverGh || !!pat
 - **Add a PURL group:** extend `GROUPS`, `STRINGS.*.groups`, `URL_T.*.g_<group>`, and the CI list in `checks.yml` ("data.json is valid").
 - **Add a reserved path:** when a target site gains a top-level file, add it to `RESERVED_PURL` (and the CI list).
 - **Add a page to url.lucafchala.com's "PÁGINAS" grid:** add it to `URL_HUBS` plus a `hub_<key>` string in both `URL_T` languages, regenerate the CSP hash (README → Segurança), then sync. Only public pages; `rg` and `treino` stay out.
+- **Keep the full name in the generated titles.** `genUrlIndex` and `genPasteShell` end the title with `Luca Ferriani Chala` and both pages link back to lucafchala.com with it (`GEN_AUTHOR`, `rel="author"`): people look for him by name (lucafchala.com README → "Being found by name"). `tests/titulos.test.mjs` pins it.
 - **Change the 404 / url index / paste shell:** edit the generator, reload the dash, press sync / regenerate (or regenerate the files and commit them in the target repos).
 - **Change what gets written on save:** `derivedPurlWrites()` / `pasteWrites()`. Keep the sequential-within-repo rule and the script-before-HTML order.
 
