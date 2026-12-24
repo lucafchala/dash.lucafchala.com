@@ -215,10 +215,10 @@ Depois de mudar o painel, abra-o, confira e use **sincronizar** (PURLs) e **rege
 - **De onde vem o número:** a análise HTTP da própria zona. Cada clique é um pedido a `lucafchala.com/<slug>` respondido com 301/302 pelo `_redirects`. A consulta GraphQL pede a contagem de 3xx por caminho (`httpRequestsAdaptiveGroups`, host `lucafchala.com`).
 - **Por que não o Web Analytics:** ele é um beacon em JS e não vê redirecionamentos.
 - **O que nunca acontece:** nada muda em como os links são servidos, nada é gravado e nenhum IP é pedido.
-- **Janela:** a Cloudflare não publica o limite por plano. Por isso a função pergunta primeiro ao nó `settings` (`enabled`, `notOlderThan`, `maxDuration`) e usa a maior janela permitida, até 30 dias. O painel mostra "N cliques em X dias".
+- **Janela:** a Cloudflare não publica o limite por plano. Por isso a função pergunta primeiro ao nó `settings` (`enabled`, `notOlderThan`, `maxDuration`) e usa a maior janela permitida, até 30 dias. O painel mostra "N cliques em X dias"; conferido em 24/12/2026: a zona dá os 30 dias.
 - **Precisão:** o dataset é adaptativo (amostrado), então o número é uma estimativa.
 - **Custo:** uma consulta a cada 5 min por instância, no máximo.
-- **Histórico:** se a janela do plano Free for curta demais para ser útil, o próximo passo é guardar um total diário no D1 do status, que já tem agendador a cada 10 min. Não foi feito agora para manter a menor implementação que funciona.
+- **Histórico:** nada é guardado; o número é sempre dos últimos 30 dias. Se um dia for preciso ver mais longe, dá para gravar um total diário no D1 do status, que já tem agendador.
 
 ## Verificação semanal dos links
 
