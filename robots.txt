@@ -1,7 +1,7 @@
 # robots.txt — dash.lucafchala.com
 # A private, password-protected control panel. Nothing here is meant to be indexed.
 #
-# The login page stays out of search by its own noindex (header and meta tag),
+# The login page stays out of search by its own noindex (a meta tag),
 # so crawling must stay allowed: a crawler blocked here never reads the noindex,
 # and the bare address can still show up in results.
 # https://developers.google.com/search/docs/crawling-indexing/block-indexing

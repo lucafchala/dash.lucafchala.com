@@ -129,7 +129,8 @@ Regras dos geradores:
 - **O índice do url traz a lista embutida no HTML:** aparece sem JavaScript e para buscadores.
 - **A grade "PÁGINAS" do índice do url** lista as páginas públicas do ecossistema (`URL_HUBS` no `index.html`, com o texto em `hub_<chave>` nas duas línguas de `URL_T`). Para pôr uma página nova: acrescente a chave nos dois lugares, regenere o hash da CSP (ver "Segurança") e aperte *sincronizar*. Só páginas públicas: o `rg` (atrás do Access) e o `treino` (pessoal) ficam de fora.
 - **O nome completo fica nos títulos.** O índice do url e cada paste terminam o título com "Luca Ferriani Chala", e o rodapé dos dois liga para lucafchala.com com esse nome (`GEN_AUTHOR`): é por ele que se procura no Google. O teste `tests/titulos.test.mjs` cobra isso.
-- **A página de um paste é uma casca fina:** título, descrição, Open Graph e conteúdo embutidos. A renderização (links, copiar, baixar, PT/EN) fica em `/paste.js` e `/paste.css` no repositório do paste.
+- **A página de um paste é uma casca fina:** título, descrição, Open Graph e conteúdo embutidos. A renderização (links, copiar, baixar, PT/EN) fica em `/paste.js` e `/paste.css` no repositório do paste. O `paste.js` vai no `<head>` com `blocking="render"`: a primeira pintura espera a tradução, e quem abre em inglês não vê o português antes.
+- **A entrada (`rise`, em `GEN_BASE`) só desloca, sem `opacity: 0`:** partindo do invisível, um celular lento mostra a página vazia depois de ela já ter chegado.
 
 ---
 

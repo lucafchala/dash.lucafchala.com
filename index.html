@@ -1115,7 +1115,7 @@ html{background:var(--bg);color:var(--text);font-family:var(--mono);font-size:15
 .act-btn{background:none;border:1px solid var(--border-strong);border-radius:6px;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;padding:5px 8px;min-height:28px;cursor:pointer;transition:color .15s,border-color .15s;text-decoration:none;display:inline-flex;align-items:center;line-height:1.2}
 .act-btn:hover{color:var(--text);border-color:var(--accent-dim)}
 .act-btn.ok{color:var(--accent);border-color:var(--accent-dim)}
-@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes rise{from{transform:translateY(18px)}to{transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}`;
 
     /* Prefs bootstrap shared by the generated scripts: theme/lang come from
@@ -1486,7 +1486,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/paste.css">
 <script data-cfasync="false" src="/theme.js"><\/script>
-<script data-cfasync="false" src="/paste.js" defer><\/script>
+<script data-cfasync="false" src="/paste.js" defer blocking="render"><\/script>
 </head>
 <body data-slug="${esc(slug)}" data-type="${pgp ? 'pgp' : p.type === 'links' ? 'links' : 'text'}">
 <a class="skip" href="#paste-content" data-i18n="skip">Pular para o conteúdo</a>
