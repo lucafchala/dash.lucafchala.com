@@ -305,3 +305,105 @@ describe('write allowlist and CSRF (review 2026-12-12)', () => {
     assert.equal(res.status, 401);
   });
 });
+
+// Regras que a suíte não prendia (24/12/2026): trocar qualquer uma destas
+// linhas no _middleware.js ou no github.js deixava todos os testes verdes,
+// inclusive aceitar um cookie de sessão com assinatura inventada.
+describe('sessão, Turnstile e limite: o que falha calado', () => {
+  const SITE = 'https://dash.lucafchala.com';
+  const ENV = { DASH_PASSWORD: 'pw', TURNSTILE_SECRET_KEY: 's' };
+  const app = (path, { cookie = '', env = ENV, headers = {}, method = 'GET', body } = {}) => middleware.onRequest({
+    request: new Request(SITE + path, { method, body, headers: { ...(cookie ? { Cookie: cookie } : {}), ...headers } }),
+    env, next: async () => new Response('app'),
+  });
+  const entra = ({ env = ENV, password = 'pw', ts = 't', ip }) => middleware.onRequest({
+    request: new Request(`${SITE}/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': ip, Origin: SITE },
+      body: new URLSearchParams({ password, 'cf-turnstile-response': ts, next: '/' }).toString(),
+    }),
+    env, next: async () => new Response('app'),
+  });
+  const sessao = async (ip) => (await entra({ ip })).headers.get('Set-Cookie').split(';')[0];
+  const realNow = Date.now;
+  afterEach(() => { Date.now = realNow; });
+
+  test('assinatura inventada, trocada ou de outra validade não entra', async () => {
+    const boa = await sessao('192.0.2.1');
+    assert.equal(await (await app('/', { cookie: boa })).text(), 'app');
+    const [exp, sig] = boa.split('=')[1].split('.');
+    const outra = (sig[0] === '0' ? '1' : '0') + sig.slice(1);
+    for (const t of [`${exp}.${'0'.repeat(64)}`, `${exp}.${outra}`, `${Number(exp) + 86400}.${sig}`, `${exp}.`, exp]) {
+      assert.equal((await app('/', { cookie: `dash_session=${t}` })).status, 302, t);
+    }
+  });
+
+  test('a sessão vence em 24 h no servidor, não só no navegador', async () => {
+    const c = await sessao('192.0.2.2');
+    const t0 = realNow();
+    Date.now = () => t0 + 23 * 3600_000;
+    assert.equal(await (await app('/', { cookie: c })).text(), 'app');
+    Date.now = () => t0 + 25 * 3600_000;
+    assert.equal((await app('/', { cookie: c })).status, 302);
+  });
+
+  test('Turnstile recusado, sem segredo ou sem token: a senha certa não entra', async () => {
+    assert.equal((await entra({ ip: '192.0.2.3', env: { DASH_PASSWORD: 'pw' } })).status, 400);
+    assert.equal((await entra({ ip: '192.0.2.3', ts: '' })).status, 400);
+    globalThis.fetch = async () => new Response(JSON.stringify({ success: false }));
+    const r = await entra({ ip: '192.0.2.3' });
+    assert.equal(r.status, 400);
+    assert.equal(r.headers.get('Set-Cookie'), null);
+  });
+
+  test('sem DASH_PASSWORD, senha vazia não casa com segredo ausente', async () => {
+    for (const password of ['', 'undefined']) {
+      const r = await entra({ ip: '192.0.2.4', env: { TURNSTILE_SECRET_KEY: 's' }, password });
+      assert.equal(r.status, 401);
+      assert.equal(r.headers.get('Set-Cookie'), null);
+    }
+  });
+
+  test('o contador do KV barra a senha certa e tem prazo para sumir', async () => {
+    const cheio = { get: async () => '5', put: async () => {}, delete: async () => {} };
+    assert.equal((await entra({ ip: '192.0.2.5', env: { ...ENV, DASH_KV: cheio } })).status, 429);
+    let opcoes;
+    const kv = { get: async () => null, put: async (k, v, o) => { opcoes = o; }, delete: async () => {} };
+    await entra({ ip: '192.0.2.6', env: { ...ENV, DASH_KV: kv }, password: 'errada' });
+    assert.equal(opcoes.expirationTtl, 900);
+  });
+
+  test('o limite em memória solta depois de 15 minutos', async () => {
+    const ip = '192.0.2.7', t0 = realNow();
+    for (let i = 0; i < 5; i++) await entra({ ip, password: 'errada' });
+    assert.equal((await entra({ ip })).status, 429);
+    Date.now = () => t0 + 16 * 60_000;
+    assert.equal((await entra({ ip })).status, 302);
+  });
+
+  test('o navegador dizendo que veio de um site irmão: 403, mesmo com o cookie', async () => {
+    const cookie = await sessao('192.0.2.8');
+    const manda = site => app('/api/github', { method: 'POST', body: '{}', cookie, headers: { 'Content-Type': 'application/json', Origin: SITE, 'Sec-Fetch-Site': site } });
+    assert.equal((await manda('same-site')).status, 403);
+    assert.equal((await manda('cross-site')).status, 403);
+    assert.equal(await (await manda('same-origin')).text(), 'app');
+  });
+
+  test('sair apaga também o cache do navegador', async () => {
+    assert.equal((await app('/logout')).headers.get('Clear-Site-Data'), '"cache"');
+  });
+});
+
+describe('/api/github: corpo e queda do GitHub', () => {
+  test('sha que não é sha é recusado antes de sair daqui', async () => {
+    const r = await proxy({ path: 'lucafchala/dash.lucafchala.com/contents/data.json', method: 'PUT', body: { message: 'm', content: 'eA==', sha: 'main' } });
+    assert.equal(r.status, 400);
+    assert.equal(calls.length, 0);
+  });
+  test('GitHub fora do ar vira 502 em JSON, não exceção', async () => {
+    globalThis.fetch = async () => { throw new TypeError('fetch failed'); };
+    const r = await proxy({ path: 'lucafchala/lucafchala.com/contents/_redirects' });
+    assert.equal(r.status, 502);
+    assert.match(r.headers.get('Content-Type'), /json/);
+  });
+});
