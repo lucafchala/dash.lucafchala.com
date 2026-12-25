@@ -40,6 +40,16 @@ test('paste: o título termina com o nome, com ou sem o campo "title"', () => {
   assert.equal(titulo({}, 'camera-gear'), 'camera-gear · Luca Ferriani Chala');
 });
 
+test('as páginas geradas levam o cartão com imagem que o link mostra no WhatsApp', () => {
+  const cartao = html.match(/const GEN_CARD = '([^']*)';/);
+  assert.ok(cartao, 'GEN_CARD sumiu');
+  assert.match(cartao[1], /<meta property="og:image" content="https:\/\/lucafchala\.com\/og\.png\?v=\d+">/);
+  for (const nome of ['genUrlIndex', 'genPasteShell']) {
+    assert.ok(corpo(nome).includes('${GEN_CARD}'), nome);
+    assert.doesNotMatch(corpo(nome), /og:image|twitter:card/, `${nome}: o cartão mora em GEN_CARD`);
+  }
+});
+
 test('privacidade é endereço reservado: um link curto com esse nome taparia a página', () => {
   const lista = html.slice(html.indexOf('const RESERVED_PURL'), html.indexOf('const RESERVED_PASTE'));
   assert.match(lista, /'privacidade'/);
