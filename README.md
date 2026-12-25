@@ -283,8 +283,9 @@ O sistema visual canônico está no [README do hub](https://github.com/lucafchal
 
 ## Aviso de lançamento de álbum (fotos) nas páginas geradas
 
-Os geradores das páginas do **paste** e do **url** (as páginas de cada paste, o índice do url e o `404.html` dele) incluem `<script async data-cfasync="false" src="https://fotos.lucafchala.com/destaque.js">` antes do `</body>`. O script só desenha algo quando o fotos lança um álbum com **"Destaque máximo no site"** marcado: a faixa azul "TURMA 2026 · COLÉGIO SANTA CRUZ **Entre Nós** · o álbum está no ar · Ver o álbum →". Em 21/12/2026 o destaque está ligado, com o Entre Nós; quando for desligado no painel do fotos, nada aparece.
+Os geradores das páginas do **paste** e do **url** (as páginas de cada paste, o índice do url e o `404.html` dele) incluem `<script async fetchpriority="high" data-cfasync="false" src="https://fotos.lucafchala.com/destaque.js">` antes do `</body>`. O script só desenha algo quando o fotos lança um álbum com **"Destaque máximo no site"** marcado: a faixa azul "TURMA 2026 · COLÉGIO SANTA CRUZ **Entre Nós** · o álbum está no ar · Ver o álbum →". Em 21/12/2026 o destaque está ligado, com o Entre Nós; quando for desligado no painel do fotos, nada aparece.
 
-- **A CSP de cada página gerada** fica no `_headers` do próprio site (paste e url), que libera `https://fotos.lucafchala.com` em `script-src` e `connect-src`. O `_headers` **deste** repositório só mudou porque o hash do script embutido do painel mudou junto.
+- **O `fetchpriority="high"` fica:** com ele a faixa já está no primeiro desenho da página; sem ele, num celular lento, chega logo depois e empurra tudo 44 px para baixo.
+- **A CSP de cada página gerada** fica no `_headers` do próprio site (paste e url), que libera `https://fotos.lucafchala.com` em `script-src` (o script já vem com os dados do álbum e não faz outro pedido). O `_headers` **deste** repositório só mudou porque o hash do script embutido do painel mudou junto.
 - **O painel em si (esta página) não carrega o aviso, de propósito.** Ele guarda o token do GitHub, e nenhum script de outra origem roda aqui. Quem usa o painel é só o dono.
 - **Para tirar o aviso:** apague a linha nos três geradores e regenere as páginas. O quadro de todos os sites está no `docs/ALBUM.md` do fotos, "Aviso nos outros sites".
