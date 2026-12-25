@@ -1155,6 +1155,10 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)foll
        a search engine whose site this is. Strings "by" / "privacy" come from
        URL_T here and from paste.js there. */
     const GEN_AUTHOR = '<span data-i18n="by">Site de</span> <a href="https://lucafchala.com/" rel="author">Luca Ferriani Chala</a> · <a href="https://lucafchala.com/privacidade/" data-i18n="privacy">Privacidade</a>';
+    /* The card LinkedIn and WhatsApp show for a link. One address for both generators:
+       it's cached by URL, so og.png changing means a new `v` here and in the sites
+       that write it by hand (lucafchala.com CLAUDE.md → "Share image"). */
+    const GEN_CARD = '<meta property="og:image" content="https://lucafchala.com/og.png?v=2027">\n<meta name="twitter:card" content="summary_large_image">';
 
     function gen404Html() {
         return `<!DOCTYPE html>
@@ -1337,8 +1341,7 @@ ${rows}
 <meta property="og:title" content="Links curtos · Luca Ferriani Chala">
 <meta property="og:description" content="Todos os links curtos de Luca Ferriani Chala (@lucafchala).">
 <meta property="og:url" content="https://url.lucafchala.com/">
-<meta property="og:image" content="https://lucafchala.com/og.png?v=2027">
-<meta name="twitter:card" content="summary_large_image">
+${GEN_CARD}
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script data-cfasync="false" src="/url.js"><\/script>
@@ -1487,7 +1490,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <meta property="og:title" content="${esc(p.title || slug)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(url)}">
-<meta name="twitter:card" content="summary">
+${GEN_CARD}
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/paste.css">
