@@ -29,7 +29,7 @@ Paste types:
 - `pgp`;
 - `links` — rendered by `renderLinks()` in the paste repo's `paste.js`; the editor preview `previewLinks()` here must follow the same rule.
 
-Tests: `node --test tests/*.test.mjs` (proxy traversal cases, middleware 401/redirect/login/open-redirect/logout/fail-closed/KV down, forged or expired session, Turnstile refused, both login counters, `painel.test.mjs` for edits that must not be lost or duplicated, `check-links.test.mjs`, which runs the Python script).
+Tests: `node --test tests/*.test.mjs` (proxy traversal cases, middleware 401/redirect/login/open-redirect/logout/fail-closed/KV down, forged or expired session, Turnstile refused, both login counters, `painel.test.mjs` for edits that must not be lost or duplicated, `check-links.test.mjs`, which runs the Python script, `contraste.test.mjs`: in the generated pages a hover changes the colour, never the opacity, which fades the text too).
 
 ---
 
