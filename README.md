@@ -70,7 +70,7 @@ Um PURL é `lucafchala.com/<slug> → destino`. Os mesmos links funcionam em `ur
 
 ### Interface
 
-- PT/EN e tema claro/escuro, **compartilhados com todos os sites `*.lucafchala.com`** (cookies `lf_lang` / `lf_theme`).
+- PT/EN e tema claro/escuro, **compartilhados com todos os sites `*.lucafchala.com`** (cookies `lf_lang` / `lf_theme`). Quem volta a uma página sem recarregar (botão Voltar, aba deixada aberta) vê a escolha feita nesse meio-tempo em outro site: vale para o painel e para as páginas geradas.
 - Busca única que filtra PURLs (slug, destino, grupo) e pastes (slug, descrição, conteúdo).
 - **Atalhos:** `/` busca · `n` novo link · `⌘S`/`Ctrl+S` salva · `Esc` cancela a edição ou limpa a busca.
 - **Diálogos nativos (`<dialog>`):** Esc fecha e o foco volta ao botão que abriu. Clicar fora do editor de paste **não** fecha (antes, arrastar a seleção para fora apagava o texto).

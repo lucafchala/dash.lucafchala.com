@@ -1138,7 +1138,13 @@ document.querySelectorAll('[data-lang-btn]').forEach(function(b){b.setAttribute(
 var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=theme==='light'?'#f0ece8':'#0a0a0a'}
 function wirePrefs(T,after){applyI18n(T);
 document.querySelectorAll('[data-lang-btn]').forEach(function(b){b.addEventListener('click',function(){lang=b.getAttribute('data-lang-btn');d.dataset.lang=lang;setPref('lang',lang);applyI18n(T);if(after)after()})});
-var tb=document.getElementById('btn-theme');if(tb)tb.addEventListener('click',function(){theme=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=theme;setPref('theme',theme);applyI18n(T)})}`;
+var tb=document.getElementById('btn-theme');if(tb)tb.addEventListener('click',function(){theme=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=theme;setPref('theme',theme);applyI18n(T)});
+/* Back button or a tab left open: the page returns as it was. Follow a choice made meanwhile on a sibling site. */
+function follow(){var t=ck('lf_theme'),l=ck('lf_lang');
+if((t==='light'||t==='dark')&&t!==theme){theme=t;d.dataset.theme=t;applyI18n(T)}
+if((l==='pt'||l==='en')&&l!==lang){lang=l;d.dataset.lang=l;applyI18n(T);if(after)after()}}
+addEventListener('pageshow',function(e){if(e.persisted)follow()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)follow()})}`;
 
     // Os controles ficam num <nav> rotulado: soltos num <div>, ficavam fora de
     // qualquer landmark (axe `region`) no 404 e no índice do url. As shells de
@@ -2138,6 +2144,14 @@ ${meta}<\!--email_off--><pre class="paste-pre" id="paste-body">${esc(p.content |
         document.querySelector('meta[name="theme-color"]').content = document.documentElement.dataset.theme === 'light' ? '#f0ece8' : '#0a0a0a';
     }
     syncThemeColor();
+    /* A tab left open follows a theme or language chosen meanwhile on another
+       site. The generated pages do the same (GEN_PREFS_JS → follow). */
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) return;
+        const t = readCookie('lf_theme'), l = readCookie('lf_lang');
+        if ((t === 'light' || t === 'dark') && t !== document.documentElement.dataset.theme) toggleTheme();
+        if (l in STRINGS && l !== lang) applyLang(l);
+    });
 
     /* ── Events ── */
     function el(id) { return document.getElementById(id); }
