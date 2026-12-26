@@ -52,7 +52,7 @@ export async function onRequest({ request, env, next }) {
   }
   if (url.pathname === '/logout') return logout();
 
-  if (await isAuthed(request, env)) return next();
+  if (await isAuthed(request, env)) return notStored(await next());
 
   /* fetch() follows a 302 to /login and hands the client an HTML page it
      then fails to parse as JSON; API callers get a status they can act on. */
@@ -214,6 +214,18 @@ async function handleLogin(request, env) {
   });
 }
 
+/* The panel's page is never stored: after "sair", the Back button has to ask
+   the server again and lands on the login. Clear-Site-Data on /logout did that
+   only in Chromium (Safari ignores it on a redirect), and there it made the
+   sign-out wait while the browser walked its whole cache, every site's. A 304
+   counts too: it refreshes the headers of a copy stored before this. */
+function notStored(res) {
+  if (res.status !== 304 && !/^text\/html\b/i.test(res.headers.get('Content-Type') || '')) return res;
+  const out = new Response(res.body, res);
+  out.headers.set('Cache-Control', 'private, no-store');
+  return out;
+}
+
 function logout() {
   return new Response(null, {
     status: 302,
@@ -221,7 +233,6 @@ function logout() {
       Location: '/login',
       'Set-Cookie': `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`,
       'Cache-Control': 'no-store',
-      'Clear-Site-Data': '"cache"',
     },
   });
 }
