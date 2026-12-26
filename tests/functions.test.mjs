@@ -389,8 +389,20 @@ describe('sessão, Turnstile e limite: o que falha calado', () => {
     assert.equal(await (await manda('same-origin')).text(), 'app');
   });
 
-  test('sair apaga também o cache do navegador', async () => {
-    assert.equal((await app('/logout')).headers.get('Clear-Site-Data'), '"cache"');
+  // Com a cópia guardada, o botão voltar reabria o painel depois de sair, no Chromium e no Firefox.
+  test('a página do painel não fica guardada no navegador, nem quando a resposta é 304', async () => {
+    const cookie = await sessao('192.0.2.9');
+    const pede = resposta => middleware.onRequest({ request: new Request(SITE + '/', { headers: { Cookie: cookie } }), env: ENV, next: async () => resposta });
+    const pagina = await pede(new Response('<html>', { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=0, must-revalidate', ETag: '"1"' } }));
+    assert.deepEqual([pagina.status, pagina.headers.get('Cache-Control'), pagina.headers.get('ETag'), await pagina.text()], [200, 'private, no-store', '"1"', '<html>']);
+    const igual = await pede(new Response(null, { status: 304 }));
+    assert.deepEqual([igual.status, igual.headers.get('Cache-Control')], [304, 'private, no-store']);
+    const arquivo = await pede(new Response('{}', { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' } }));
+    assert.equal(arquivo.headers.get('Cache-Control'), 'public, max-age=60');
+  });
+
+  test('sair não manda o navegador varrer o cache: a pessoa ficava esperando', async () => {
+    assert.equal((await app('/logout')).headers.get('Clear-Site-Data'), null);
   });
 });
 
