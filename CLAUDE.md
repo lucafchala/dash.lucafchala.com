@@ -155,6 +155,7 @@ isAuth()                           // serverGh || !!pat
 - **Feedback:** `toast(msg, {error, action, onAction})` in an `aria-live` region; no `alert()` / `confirm()`.
 - **Validation:** `checkSlug()` (regex, `RESERVED_PURL` / `RESERVED_PASTE`, duplicates) and `checkDest()`, with errors shown inline via `showFieldError()`.
 - **Redrawing the PURL list** (`renderRedirects()`) happens under an open edit row; `readDraft()` / `restoreDraft()` carry its text and caret. A new field in that row goes in `EDIT_FIELDS`.
+- **Fields are 16 px on touch screens** (`@media (pointer: coarse)`): with smaller text, Safari on the iPhone zooms the page in when one is tapped. One catch-all rule here, one for `#q` in `genUrlIndex`. `tests/campos.test.mjs` pins both.
 - **Dirty state:** JSON comparison against the saved snapshot. `diffBySlug()` feeds the counters and the conflict dialog.
 
 ---
