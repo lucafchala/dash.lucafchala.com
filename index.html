@@ -198,6 +198,8 @@
 
         @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+        /* iPhone e iPad: campo com letra menor que 16 px dá zoom na página ao ser tocado, e ela não volta. */
+        @media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }
 
         @media (max-width: 560px) {
             body { padding: 28px 18px 52px; }
@@ -1363,6 +1365,7 @@ header{margin-bottom:44px;animation:rise .9s cubic-bezier(.16,1,.3,1) both}
 .list{animation:rise .9s cubic-bezier(.16,1,.3,1) .05s both}
 .tools{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 #q{flex:1;min-width:0;background:var(--ctrl-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--mono);font-size:13px;padding:8px 12px}
+@media(pointer:coarse){#q{font-size:16px}}
 #q:focus{border-color:var(--accent-dim)}
 #q::placeholder{color:var(--muted)}
 .count{font-size:10px;color:var(--muted);letter-spacing:.08em;white-space:nowrap}
